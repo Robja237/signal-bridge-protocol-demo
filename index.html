@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><meta name="description" content="Signal Bridge Protocol starts media provenance at ingest, with the cameras newsrooms already own. Try the interactive, synthetic offload demo."><title>Signal Bridge Protocol | Media provenance at ingest</title><style>
+:root{--bg:#0a0e12;--box:#111820;--raised:#16212a;--line:#30404b;--ink:#f3f6f8;--body:#b8c5cc;--soft:#9eafb9;--mint:#75f4cb;--mintdark:#102b24;--fail:#ffb1aa;--warn:#f7d48f;--shade:#d0e8fc;--max:1120px;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg);scroll-behavior:smooth}*{box-sizing:border-box}body{margin:0}a{color:var(--mint);text-underline-offset:4px}button,a{touch-action:manipulation}button:focus-visible,a:focus-visible,summary:focus-visible,pre:focus-visible{outline:2px solid var(--warn);outline-offset:4px}button{font:inherit}p{line-height:1.58;margin:0;color:var(--body)}h1,h2,h3{margin:0;line-height:1.13;letter-spacing:-.03em}h2{font-size:clamp(1.85rem,4vw,3rem)}h3{font-size:1.12rem}code,.mono,.eyebrow,.status,.counter{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}.wrap{width:min(var(--max),calc(100% - 44px));margin:auto}.skip{position:absolute;left:12px;top:-70px;background:var(--ink);color:var(--bg);padding:12px;z-index:4}.skip:focus{top:12px}.top{border-bottom:1px solid var(--line)}.top .wrap,.footer .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:70px}.brand{display:flex;align-items:center;gap:11px;text-decoration:none;color:var(--ink);font-weight:720;letter-spacing:-.015em}.brand svg{width:34px;height:34px;flex:none}.top nav{display:flex;gap:20px}.top nav a,.footer a{color:var(--body);font-size:.94rem}.hero{display:grid;grid-template-columns:1.02fr .98fr;gap:48px;align-items:center;padding:82px 0 66px}.eyebrow{font-size:.86rem;letter-spacing:.09em;text-transform:uppercase;color:var(--mint);line-height:1.45}.hero h1{font-size:clamp(2.5rem,6.2vw,5.2rem);letter-spacing:-.071em;margin:16px 0 20px;line-height:.99}.hero h1 span{color:var(--mint)}.hero .lead{max-width:34rem;font-size:1.13rem}.actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:24px}.btn{min-height:46px;display:inline-flex;align-items:center;justify-content:center;padding:10px 17px;border:1px solid transparent;border-radius:7px;text-decoration:none;font-weight:730;cursor:pointer;background:var(--mint);color:var(--bg);line-height:1.3;text-align:center}.btn:hover:not(:disabled){filter:brightness(1.09)}.btn.secondary{color:var(--ink);background:var(--box);border-color:var(--line)}button:disabled{opacity:.47;cursor:not-allowed}.hero-art{border:1px solid var(--line);border-radius:15px;overflow:hidden;background:#102029;box-shadow:0 22px 70px #0008}.hero-art svg{width:100%;height:auto;display:block}.art-caption{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;border-top:1px solid var(--line);padding:12px 15px;background:#111b23;color:var(--soft);font-size:.88rem}.section{padding:60px 0;border-top:1px solid var(--line)}.intro{margin-bottom:24px}.intro h2{margin:7px 0 12px}.intro p{max-width:48rem}.console{border:1px solid var(--line);border-radius:14px;background:var(--box);overflow:hidden}.console-top{padding:16px 23px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#141e26}.console-top strong{font-size:1.03rem}.console-top span{font-size:.89rem;color:var(--soft)}.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.step{padding:21px;min-width:0}.step+.step{border-left:1px solid var(--line)}.step h3{margin:7px 0 10px}.step p{font-size:.96rem}.counter{font-size:.9rem;color:var(--mint)}.toggles,.scenarios{display:grid;grid-template-columns:1fr;gap:7px;margin:14px 0}.choice{background:var(--raised);color:var(--ink);border:1px solid var(--line);min-height:43px;padding:8px 11px;border-radius:6px;text-align:left;cursor:pointer}.choice:hover:not(:disabled){border-color:var(--soft)}.choice[aria-pressed=true]{background:var(--mintdark);border-color:var(--mint);color:var(--mint)}.step .btn{width:100%;margin-top:10px}.switch{margin-top:14px}.receipt{margin-top:12px}.status{font-size:.89rem;display:inline-block;letter-spacing:.01em;color:var(--soft)}.status.ok{color:var(--mint)}.status.fail{color:var(--fail)}.status.warn{color:var(--warn)}.workbench{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line)}.readout{padding:20px 22px;min-width:0}.readout+.readout{border-left:1px solid var(--line)}.readout h3{margin:8px 0}.readout p{font-size:.95rem}.resultTitle{margin:6px 0 9px!important}.hash{display:block;min-height:2.65em;overflow-wrap:anywhere;color:var(--shade);margin:7px 0 10px;font-size:.9rem;line-height:1.45}.details{font-size:.92rem;color:var(--body);margin-top:13px}.details summary{cursor:pointer;min-height:28px}.files{padding:0;margin:6px 0 0;list-style:none;max-height:13rem;overflow:auto;overscroll-behavior:contain}.files li{overflow-wrap:anywhere;padding:6px 0;border-bottom:1px solid #273640;font-size:.87rem;line-height:1.36}.files li:last-child{border:0}.diff{margin:10px 0 0;padding-left:1.25rem;color:var(--body);overflow-wrap:anywhere}.console-end{border-top:1px solid var(--line);padding:14px 22px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}.console-end p{font-size:.91rem}.link-btn{border:0;background:transparent;color:var(--mint);text-decoration:underline;text-underline-offset:3px;min-height:42px;cursor:pointer;padding:5px 0}.trust{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:22px}.trust div{border-top:2px solid var(--mint);padding:15px 0 0}.trust div:last-child{border-color:var(--warn)}.trust p{margin-top:8px}.roadmap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:22px}.roadmap article{padding:18px;border:1px solid var(--line);border-radius:8px;background:var(--box)}.roadmap h3{margin:7px 0 8px}.roadmap p{font-size:.96rem}.pitch{background:#0d171c}.pitch .wrap{display:grid;grid-template-columns:.95fr 1.05fr;gap:24px;align-items:center}.pitch h2{margin-top:8px}.footer{border-top:1px solid var(--line);font-size:.9rem}.quiet{color:var(--soft)}[hidden]{display:none!important}@media(max-width:780px){.hero{grid-template-columns:1fr;gap:28px;padding:54px 0 44px}.hero-art{max-width:620px}.steps{grid-template-columns:1fr}.step+.step{border-left:0;border-top:1px solid var(--line)}.toggles{grid-template-columns:1fr 1fr}.scenarios{grid-template-columns:repeat(2,minmax(0,1fr))}.step .btn{width:auto}.section{padding:44px 0}.roadmap{grid-template-columns:1fr}.pitch .wrap{grid-template-columns:1fr}}@media(max-width:480px){.wrap{width:calc(100% - 30px)}.top nav a:last-child{display:none}.top .wrap{min-height:59px}.brand{font-size:.96rem}.brand svg{width:28px;height:28px}.workbench,.trust{grid-template-columns:1fr}.readout+.readout{border-left:0;border-top:1px solid var(--line)}.step,.readout{padding:17px}.console-top,.console-end{padding:13px 17px}.footer .wrap{align-items:flex-start;justify-content:center;flex-direction:column;padding:14px 0;gap:5px}}@media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}}
+</style></head><body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap"><a href="#" class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect x="1" y="1" width="34" height="34" rx="8" fill="#13342d" stroke="#75f4cb"/><path d="M8 24h6l5-12h9m-20 0h5m11 12h4" fill="none" stroke="#75f4cb" stroke-width="2" stroke-linecap="round"/></svg>Signal Bridge Protocol</a><nav aria-label="Main"><a href="#demo">Live demo</a><a href="#roadmap">Roadmap</a></nav></div></header>
+<main id="main">
+<section class="wrap hero" aria-labelledby="hero-title"><div><p class="eyebrow">In development / Stage 01</p><h1 id="hero-title">Start the record <span>at offload.</span></h1><p class="lead">Convincing footage no longer requires a camera. Signal Bridge starts protecting the record of camera originals at the first trusted handoff, using the professional cameras already in the field.</p><div class="actions"><a class="btn" href="#demo">Try the offload demo</a><a href="#trust">What this verifies</a></div></div>
+<figure class="hero-art" style="margin:0"><svg viewBox="0 0 560 340" role="img" aria-labelledby="diagram-title"><title id="diagram-title">Illustration of a camera recording package moving to a local Vault, with a fingerprint recorded at intake.</title><defs><pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M0 28V0h28" fill="none" stroke="#25414c" stroke-width="1"/></pattern><linearGradient id="light"><stop stop-color="#101b24"/><stop offset="1" stop-color="#17362f"/></linearGradient></defs><rect width="560" height="340" fill="url(#light)"/><rect width="560" height="340" fill="url(#grid)"/><path d="M206 142h143" stroke="#75f4cb" stroke-width="2" stroke-dasharray="5 7"/><circle cx="279" cy="142" r="4" fill="#75f4cb"/><rect x="58" y="84" width="150" height="116" rx="12" fill="#182834" stroke="#68818d"/><rect x="78" y="110" width="110" height="61" rx="4" fill="#101b24" stroke="#375762"/><path d="M126 125h19l10 15v15h-39v-30z" fill="#25454c" stroke="#a2c5ce"/><path d="M126 147h19" stroke="#75f4cb" stroke-width="2"/><rect x="344" y="84" width="157" height="116" rx="12" fill="#172c2b" stroke="#75f4cb"/><rect x="363" y="116" width="119" height="18" rx="4" fill="#0f1c22" stroke="#35575a"/><rect x="363" y="146" width="119" height="18" rx="4" fill="#0f1c22" stroke="#35575a"/><circle cx="467" cy="125" r="3" fill="#75f4cb"/><circle cx="467" cy="155" r="3" fill="#75f4cb"/><text x="133" y="227" text-anchor="middle" fill="#d3dee3" font-size="16" font-family="monospace">CAMERA CARD</text><text x="422" y="227" text-anchor="middle" fill="#a0ffe0" font-size="16" font-family="monospace">LOCAL VAULT</text><path d="M61 276h48l8-11 12 24 12-36 13 23h36l6-11 11 17 8-6h85l9-9 9 9h145" fill="none" stroke="#75f4cb" opacity=".65"/><text x="61" y="309" fill="#bad1d7" font-size="13" font-family="monospace">PACKAGE FINGERPRINT / INGEST RECORD</text></svg><figcaption class="art-caption"><span>Proposed Vault workflow</span><span class="mono">Stage 01 · legacy cameras</span></figcaption></figure></section>
+<section class="section" id="demo"><div class="wrap"><div class="intro"><p class="eyebrow">Interactive demonstration</p><h2>Offload. Record. Verify.</h2><p>Pick a sample camera package, offload it to a simulated Vault, then compare a working copy with the ingest record. The samples are synthetic. No camera footage is uploaded or processed by a server.</p></div>
+<div class="console" aria-label="Offload demonstration"><div class="console-top"><strong>Signal Bridge Vault</strong><span>Simulated intake · Real SHA-256</span></div>
+<div class="steps">
+<div class="step"><span class="counter">01</span><h3>Choose a camera package</h3><p>Start with everything on the card that belongs to the recording.</p><div class="toggles" role="group" aria-label="Camera package"><button class="choice" data-camera="sony" aria-pressed="true">Sony XDCAM-style</button><button class="choice" data-camera="blackmagic" aria-pressed="false">Blackmagic CinemaDNG</button></div><p id="sampleSummary" aria-live="polite"></p><details class="details"><summary>Inspect sample files</summary><ul class="files mono" id="fileList" tabindex="0" aria-label="Sample files"></ul></details></div>
+<div class="step"><span class="counter">02</span><h3>Offload to the Vault</h3><p>The Vault records file paths and SHA-256 fingerprints, then hashes the complete inventory. The source package is left untouched.</p><button class="btn" id="ingest">Offload &amp; record</button><p class="receipt status" id="vaultStatus" aria-live="polite">Waiting for offload</p></div>
+<div class="step"><span class="counter">03</span><h3>Verify a copy</h3><p>Try a clean copy or see what happens when one file is missing or changed.</p><div class="scenarios" role="group" aria-label="Working copy scenario"><button class="choice" data-case="clean" aria-pressed="true">Unchanged copy</button><button class="choice" data-case="changed" aria-pressed="false">Changed file</button><button class="choice" data-case="missing" aria-pressed="false">Missing file</button><button class="choice" data-case="unbound" aria-pressed="false">No trusted record</button></div><button class="btn secondary" id="verify" disabled>Verify working copy</button></div>
+</div>
+<div class="workbench"><div class="readout"><span class="eyebrow">Ingest record</span><h3>Baseline fingerprint</h3><p id="baselineText">Created at the first recorded offload.</p><code class="hash" id="baselineHash">Not recorded</code><details class="details" id="receiptDetails" hidden><summary>What’s in the receipt?</summary><p id="receiptText"></p></details></div><div class="readout" role="status" aria-live="polite"><span class="eyebrow">Verification result</span><h3 class="resultTitle" id="resultTitle">Not checked yet</h3><p id="resultText">Use the controls above to compare a working copy.</p><code class="hash" id="candidateHash">No working copy hash</code><ul class="diff" id="diffList" hidden></ul></div></div>
+<div class="console-end"><p>This demo uses a session-only record. It does not emulate hardware credentials or sensor signing.</p><button class="link-btn" id="reset">Reset demo</button></div></div>
+<noscript><p>JavaScript is required to run the interactive comparison.</p></noscript>
+</div></section>
+<section class="section" id="trust"><div class="wrap"><div class="intro"><p class="eyebrow">Trust boundary</p><h2>What a match means.</h2></div><div class="trust"><div><h3>The copy matches the recorded package.</h3><p>File paths and bytes match the baseline recorded at offload. A missing component or changed byte breaks that match. Camera profiles add context about the expected structure.</p></div><div><h3>The sensor origin is still unverified.</h3><p>A valid hash can be calculated for any file, including generated footage. A first-ingest record cannot see what happened before that handoff. Trusted capture signing is a separate, later stage.</p></div></div></div></section>
+<section class="section" id="roadmap"><div class="wrap"><div class="intro"><p class="eyebrow">Roadmap</p><h2>Start with the installed cameras.</h2><p>Build a working two-camera prototype before widening support, deploying physical units or adding capture hardware.</p></div><div class="roadmap"><article><p class="eyebrow">Stage 01 · In development</p><h3>Legacy professional cameras</h3><p>Profile native packages, verify changes after offload and test a local Vault workflow. Start with Sony and Blackmagic, then validate across major professional systems.</p></article><article><p class="eyebrow">Stage 02 · Planned</p><h3>Capture on phones</h3><p>Test how provenance evidence can begin closer to capture in a phone workflow.</p></article><article><p class="eyebrow">Stage 03 · Vision</p><h3>Native capture signing</h3><p>Work toward compatible cameras that can sign at capture. Keep the scope of that evidence visible to whoever reviews the footage.</p></article></div></div></section>
+<section class="section pitch" id="partnerships"><div class="wrap"><div><p class="eyebrow">Research and pilot funding</p><h2>Help test the next camera.</h2></div><div><p>The next step is to broaden camera coverage, independently validate the method, and pilot the authorized Vault with media organizations.</p></div></div></section>
+</main><footer class="footer"><div class="wrap"><span>Signal Bridge Protocol · Development preview</span><a href="#demo">Back to the demo</a></div></footer>
+<script>
+"use strict";
+const byId=id=>document.getElementById(id);
+const enc=new TextEncoder();
+const examples={
+sony:{label:"Sony XDCAM-style",note:"4 illustrative files: an MP4 and three package companions.",files:[
+["BPAV/CLPR/SB0001/SB0001.MP4","synthetic picture and sound payload A"],["BPAV/CLPR/SB0001/SB0001M01.XML","<clip id='SB0001'/>"],["BPAV/CLPR/SB0001/SB0001I01.PPN","synthetic clip index"],["BPAV/MEDIAPRO.XML","<media id='sample-sony'/>"]]},
+blackmagic:{label:"Blackmagic CinemaDNG",note:"74 illustrative files: 73 DNG frames and one WAV.",files:[...Array.from({length:73},(_,i)=>["A001_C001/frame-"+String(i+1).padStart(4,"0")+".DNG","synthetic image data "+(i+1)]),["A001_C001/A001_C001.WAV","synthetic audio data B"]]}
+};
+const cases={
+clean:["Match: unchanged since offload","The working copy matches every path and byte in the recorded baseline. This does not establish sensor origin."],
+changed:["Mismatch: file changed","The file count and name can stay the same while the contents change. The file fingerprint and package fingerprint both differ."],
+missing:["Mismatch: file missing","One component from the recorded package is absent, so the package fingerprint no longer matches."],
+unbound:["Unverified: no trusted record","These sample bytes can still be hashed. In this scenario the working copy arrives without a trusted link to the shown ingest record, so the hash alone cannot establish provenance."]
+};
+const shaFallback=bytes=>{
+ const k=[],h=[];for(let n=2;k.length<64;n++){let prime=true;for(let d=2;d*d<=n;d++){if(n%d===0){prime=false;break}}if(prime){if(h.length<8)h.push((Math.sqrt(n)%1*4294967296)|0);k.push((Math.cbrt(n)%1*4294967296)|0)}}
+ const buf=new Uint8Array(Math.ceil((bytes.length+9)/64)*64);buf.set(bytes);buf[bytes.length]=128;const view=new DataView(buf.buffer);view.setUint32(buf.length-8,Math.floor(bytes.length/536870912));view.setUint32(buf.length-4,bytes.length*8);const w=new Int32Array(64);const rr=(x,n)=>(x>>>n)|(x<<(32-n));
+ for(let off=0;off<buf.length;off+=64){for(let i=0;i<16;i++)w[i]=view.getInt32(off+i*4);for(let i=16;i<64;i++){const a=w[i-15],b=w[i-2];w[i]=(w[i-16]+(rr(a,7)^rr(a,18)^(a>>>3))+w[i-7]+(rr(b,17)^rr(b,19)^(b>>>10)))|0}
+ let [a,b,c,d,e,f,g,j]=h;for(let i=0;i<64;i++){const t=(j+(rr(e,6)^rr(e,11)^rr(e,25))+((e&f)^(~e&g))+k[i]+w[i])|0;const u=((rr(a,2)^rr(a,13)^rr(a,22))+((a&b)^(a&c)^(b&c)))|0;j=g;g=f;f=e;e=(d+t)|0;d=c;c=b;b=a;a=(t+u)|0}
+ [a,b,c,d,e,f,g,j].forEach((x,i)=>h[i]=(h[i]+x)|0);
+ }
+ return h.map(x=>(x>>>0).toString(16).padStart(8,"0")).join("");
+};
+const sha=async bytes=>globalThis.crypto?.subtle
+ ? Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)),b=>b.toString(16).padStart(2,"0")).join("")
+ : shaFallback(bytes);
+const snapshot=async (camera,files)=>{
+ const rows=await Promise.all(files.map(async ([path,content])=>{
+  const bytes=enc.encode(content);return {path,bytes:bytes.length,sha256:await sha(bytes)};
+ }));
+ rows.sort((a,b)=>a.path<b.path?-1:a.path>b.path?1:0);
+ const digest=await sha(enc.encode(JSON.stringify(["signal-bridge-demo-v1",camera,rows])));
+ return {rows,digest};
+};
+const alternate=(files,scenario)=>{
+ const next=files.map(([p,b])=>[p,b]);if(scenario==="changed")next[0][1]=next[0][1].replace(/^./,"S");
+ if(scenario==="missing")next.pop();return next;
+};
+const compare=(baseline,current)=>{
+ const expected=new Map(baseline.rows.map(x=>[x.path,x.sha256])),observed=new Map(current.rows.map(x=>[x.path,x.sha256])),out=[];
+ for(const [path,digest] of expected){if(!observed.has(path))out.push(["Missing",path]);else if(observed.get(path)!==digest)out.push(["Changed",path]);}
+ for(const path of observed.keys()){if(!expected.has(path))out.push(["Added",path]);}return out;
+};
+const set=(id,value)=>byId(id).textContent=value;
+const cameras=[...document.querySelectorAll("[data-camera]")],variants=[...document.querySelectorAll("[data-case]")];
+let current="sony",scenario="clean",baseline=null,busy=false;
+const clearResult=()=>{
+ set("resultTitle","Not checked yet");byId("resultTitle").className="resultTitle";
+ set("resultText",baseline?"Choose a scenario and verify the working copy.":"Use the controls above to compare a working copy.");
+ set("candidateHash","No working copy hash");byId("diffList").replaceChildren();byId("diffList").hidden=true;
+};
+function controls(){
+ cameras.forEach(b=>{b.disabled=busy;b.setAttribute("aria-pressed",String(b.dataset.camera===current));});
+ variants.forEach(b=>{b.disabled=busy;b.setAttribute("aria-pressed",String(b.dataset.case===scenario));});
+ byId("ingest").disabled=busy;byId("verify").disabled=busy||!baseline;byId("reset").disabled=busy;
+}
+function choose(key){
+ current=key;scenario="clean";baseline=null;
+ const ex=examples[current];set("sampleSummary",ex.note);
+ byId("fileList").replaceChildren(...ex.files.map(([path])=>{const li=document.createElement("li");li.textContent=path;return li;}));
+ set("vaultStatus","Waiting for offload");byId("vaultStatus").className="receipt status";
+ set("baselineText","Created at the first recorded offload.");set("baselineHash","Not recorded");
+ byId("receiptDetails").hidden=true;clearResult();controls();
+}
+async function run(job){
+ if(busy)return;busy=true;controls();
+ try{await job();}catch{set("resultTitle","Could not calculate the fingerprint");set("resultText","Reset the demo and try again. No verification was completed.");set("vaultStatus",baseline?"Ingest record created":"Offload not recorded");}
+ finally{busy=false;controls();}
+}
+async function ingest(){
+ set("vaultStatus","Recording the package…");
+ const ex=examples[current];baseline=await snapshot(current,ex.files);
+ set("baselineHash",baseline.digest);set("baselineText",ex.label+" · "+baseline.rows.length+" files recorded");
+ set("receiptText","Demo unit: VAULT-DEMO-01. The browser recorded sorted relative paths, byte sizes and file fingerprints. The package fingerprint binds that inventory to the selected sample profile. Unit identity is illustrative, not hardware-signed.");
+ byId("receiptDetails").hidden=false;set("vaultStatus","Ingest record created");byId("vaultStatus").className="receipt status ok";clearResult();
+}
+async function verify(){
+ if(!baseline)return;clearResult();set("resultTitle","Comparing the working copy…");
+ const candidate=await snapshot(current,alternate(examples[current].files,scenario));
+ const changes=scenario==="unbound"?[]:compare(baseline,candidate);const match=candidate.digest===baseline.digest&&changes.length===0;
+ let resultKey=scenario==="unbound"?"unbound":match?"clean":changes.some(([kind])=>kind==="Missing")?"missing":"changed";
+ const [headline,description]=cases[resultKey];set("resultTitle",headline);set("resultText",description);
+ byId("resultTitle").className="resultTitle status "+(resultKey==="unbound"?"warn":match?"ok":"fail");set("candidateHash",candidate.digest);
+ byId("diffList").replaceChildren(...changes.map(([kind,path])=>{const li=document.createElement("li");li.textContent=kind+": "+path;return li;}));byId("diffList").hidden=!changes.length;
+}
+cameras.forEach(b=>b.addEventListener("click",()=>{if(b.dataset.camera!==current)choose(b.dataset.camera);}));
+variants.forEach(b=>b.addEventListener("click",()=>{scenario=b.dataset.case;clearResult();controls();}));
+byId("ingest").addEventListener("click",()=>run(ingest));
+byId("verify").addEventListener("click",()=>run(verify));
+byId("reset").addEventListener("click",()=>choose("sony"));
+choose("sony");
+</script></body></html>
