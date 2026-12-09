@@ -37,7 +37,13 @@
 
 .hero .pitch-player{align-self:start;margin-top:12px;scroll-margin-top:12px}
 .pitch-player video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:var(--ink)}
-.film-sound{padding:3px 10px;min-height:44px;font:inherit;font-size:.76rem;font-weight:700}
+.film-soundbar{padding:8px 0 0}
+.film-sound{display:inline-flex;align-items:center;justify-content:flex-start;gap:10px;min-height:52px;padding:5px 14px 5px 7px;font-size:.9rem;font-weight:750}
+.film-sound-icon{display:block;flex:none;width:36px;height:36px;padding:6px;border-radius:2px;background:var(--blue);color:white}
+.film-sound .speaker-off,.film-sound[data-muted=true] .speaker-on{display:none}
+.film-sound[data-muted=true] .speaker-off{display:inline}
+.film-sound[data-muted=true]{background:var(--blue);color:white}
+.btn.secondary.film-sound[data-muted=true]:hover{background:#113780;color:white}
 .pitch-player .film-transcript{margin:0;border-top:1px solid var(--rule)}
 .film-transcript ul{margin:0 0 14px;padding-inline-start:20px;color:var(--body)}
 .film-transcript li+li{margin-top:5px}
@@ -58,7 +64,11 @@
 <div class="figure-line"><strong id="pitch-heading">Signal Bridge Protocol · Pitch film</strong><span>0:17</span></div>
 <video id="pitch-video" controls playsinline preload="metadata" width="1280" height="720" poster="./signal-bridge-pitch-poster.jpg?cut=broadcast-20261209" aria-labelledby="pitch-heading" aria-describedby="pitch-caption">
 <source src="./signal-bridge-pitch-quiet.mp4?mix=quiet-20261209" type="video/mp4"><track kind="captions" src="./signal-bridge-pitch.vtt?cut=broadcast-20261209" srclang="en" label="English"><a href="./signal-bridge-pitch-quiet.mp4?mix=quiet-20261209">Download the pitch film</a></video>
-<figcaption class="art-caption" id="pitch-caption"><span>Fictional dramatization</span><button id="film-sound" class="btn secondary film-sound" type="button" aria-controls="pitch-video" hidden>Mute sound</button><span>English captions available</span></figcaption>
+<div class="film-soundbar" id="film-soundbar" hidden>
+<button id="film-sound" class="btn secondary film-sound" type="button" aria-controls="pitch-video" data-muted="false">
+<svg class="film-sound-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9v6h4l5 4V5L7 9H3Z"/><path class="speaker-on" d="M16 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/><path class="speaker-off" d="m16 9 6 6m0-6-6 6"/></svg>
+<span id="film-sound-text">Mute sound</span></button></div>
+<figcaption class="art-caption" id="pitch-caption"><span>Fictional dramatization</span><span>English captions available</span></figcaption>
 <details class="film-transcript"><summary>Read the transcript</summary><ul>
 <li><strong>Reporter, offscreen:</strong> Did you sell restricted tech to a foreign spy?</li>
 <li><strong>Fictional candidate, fabricated clip:</strong> Yes. It was a very good offer. No, no!</li>
@@ -248,11 +258,19 @@ choose("sony");
  const video=document.getElementById("pitch-video"), sound=document.getElementById("film-sound");
  const motion=matchMedia("(prefers-reduced-motion: reduce)");
  let attempted=false, observer;
- const sync=()=>{sound.textContent=video.muted||video.volume===0?"Turn on sound":"Mute sound";};
+ const label=document.getElementById("film-sound-text");
+ const isSilent=()=>video.muted||video.volume===0;
+ const sync=()=>{
+  const muted=isSilent();
+  sound.dataset.muted=String(muted);
+  label.textContent=muted?"Turn on sound":"Mute sound";
+ };
+ sync();
+ document.getElementById("film-soundbar").hidden=false;
  video.addEventListener("volumechange",sync);
- video.addEventListener("play",()=>{attempted=true;observer?.disconnect();sound.hidden=false;sync();});
+ video.addEventListener("play",()=>{attempted=true;observer?.disconnect();sync();});
  sound.addEventListener("click",()=>{
-  if(video.muted||video.volume===0){
+  if(isSilent()){
    if(video.volume===0) video.volume=1;
    video.muted=false;
    // The tap itself is the permission Safari requires for audible playback.
@@ -267,7 +285,8 @@ choose("sony");
   try{await video.play();}catch(error){
    if(error.name!=="NotAllowedError"||!video.paused) return;
    video.muted=true;
-   try{await video.play();}catch{video.muted=false;}
+   sync();
+   try{await video.play();}catch{video.muted=false;sync();}
   }
  }
  function maybeStart(){
