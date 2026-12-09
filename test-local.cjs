@@ -28,14 +28,14 @@ const cinema=(root="A001",maker="Blackmagic Design",frames=[1,2,3],version=true)
 async function run(){
  for(const input of [sony(),sony("Original/BPAV")])
   assert.equal((await CameraLocal.inspect(CameraLocal.prepare(input,true))).key,"sony");
- assert.equal((await CameraLocal.inspect(CameraLocal.prepare(sony().slice(1),true))).label,"Codec not yet available");
+ assert.equal((await CameraLocal.inspect(CameraLocal.prepare(sony().slice(1),true))).label,"Package incomplete or inconsistent");
  assert.equal((await CameraLocal.inspect(CameraLocal.prepare(sony("BPAV",Buffer.from("Not a real MP4")),true))).key,null);
  assert.equal((await CameraLocal.inspect(CameraLocal.prepare(sony(),false))).key,null);
  assert.match((await CameraLocal.inspect(CameraLocal.prepare([...sony(),...cinema()],true))).reason,/mixes camera packages/);
  assert.equal((await CameraLocal.inspect(CameraLocal.prepare(cinema(),true))).key,"blackmagic");
  assert.equal((await CameraLocal.inspect(CameraLocal.prepare(cinema(),false))).key,"blackmagic");
- for(const inputs of [cinema("A001","Other"),cinema("A001","Blackmagic Design",[1,3]),cinema("A001","Blackmagic Design",[1,2],false),cinema().slice(0,-1),[file("Export.MOV",mp4)]])
-  assert.equal((await CameraLocal.inspect(CameraLocal.prepare(inputs,false))).label,"Codec not yet available");
+ for(const inputs of [cinema("A001","Other"),cinema("A001","Blackmagic Design",[1,3]),cinema("A001","Blackmagic Design",[1,2],false),cinema().slice(0,-1)])
+  assert.equal((await CameraLocal.inspect(CameraLocal.prepare(inputs,false))).label,"Package incomplete or inconsistent");
  assert.throws(()=>CameraLocal.prepare([file("bad\\name.MP4",mp4)],false),/invalid relative path/);
  assert.throws(()=>CameraLocal.prepare([file("F.DNG",dng()),file("f.dng",dng())],false),/same path/);
  assert.throws(()=>CameraLocal.prepare([{name:"big",size:129*1024*1024}],false),/128 MiB/);
@@ -54,6 +54,10 @@ async function run(){
   await ids.ingest.click();
   const receipt=vm.runInContext("receipt",ctx);
   assert.equal(receipt.source,"local-camera-package");assert.equal(receipt.profile,profile);assert.equal(receipt.signed,false);
+  assert.equal(receipt.evidence.videoFormat,profile==="sony"?"mp4-container-only":"cinema-dng-headers");
+  assert.equal(receipt.evidence.cardOrigin,"not-verified");
+  assert.equal(receipt.evidence.captureTime,"not-verified");
+  assert.equal(receipt.evidence.offloadTimeSource,"browser-clock-not-independently-timestamped");
   assert.ok(receipt.files.every(x=>/^[a-f0-9]{64}$/.test(x.sha256)));
   const sourceRows=CameraLocal.prepare(source,true,profile);
   for(const r of receipt.files){
@@ -74,7 +78,7 @@ async function run(){
  await vm.runInContext("sourcePicked(source,true)",ctx);
  assert.equal(ids.detectedProfile.textContent,"Expected format matches: Sony XDCAM EX");
  assert.match(ids.detectionReason.textContent,/video track metadata also identifies MPEG-2/);
- await ids.ingest.click();assert.equal(vm.runInContext("receipt.expectedProfile",ctx),"sony");
+ await ids.ingest.click();assert.equal(vm.runInContext("receipt.expectedProfile",ctx),"sony");assert.equal(vm.runInContext("receipt.evidence.videoFormat",ctx),"mpeg2-track-metadata");
  assert.equal(ids.expectedFormat.disabled,true);
  ids.reset.click();assert.equal(ids.expectedFormat.value,"auto");
  ids.expectedFormat.value="sony";ctx.source=sony("BPAV",testVideo("avc1"));
@@ -87,6 +91,10 @@ async function run(){
  ids.expectedFormat.value="blackmagic";ctx.source=cinema();
  await vm.runInContext("sourcePicked(source,true)",ctx);
  assert.equal(ids.detectedProfile.textContent,"Expected format matches: Blackmagic CinemaDNG");assert.equal(ids.ingest.disabled,false);
+ ctx.oversize=[{name:"big",size:129*1024*1024}];await vm.runInContext("sourcePicked(oversize,false)",ctx);
+ assert.equal(ids.detectedProfile.textContent,"Selection exceeds demo limits");assert.equal(ids.ingest.disabled,true);
+ ctx.incomplete=cinema().slice(0,-1);await vm.runInContext("sourcePicked(incomplete,false)",ctx);
+ assert.equal(ids.detectedProfile.textContent,"Package incomplete or inconsistent");assert.equal(ids.ingest.disabled,true);
  ctx.unsupported=[file("Export.MOV",mp4)];await vm.runInContext("sourcePicked(unsupported,false)",ctx);
  assert.equal(ids.detectedProfile.textContent,"Codec not yet available");assert.equal(ids.ingest.disabled,true);assert.equal(ids.verify.disabled,true);
  console.log("PASS: native-like binary fixtures, unsupported/malformed/mixed inputs, real SHA-256 byte comparison, receipt, reset.");

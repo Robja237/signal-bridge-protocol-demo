@@ -2,21 +2,29 @@
 const CameraLocal=(()=>{
  const MiB=1024*1024, maxFile=128*MiB, maxTotal=512*MiB, maxCount=2000;
  const labels={sony:'Sony XDCAM EX',blackmagic:'Blackmagic CinemaDNG'};
- const unavailable=reason=>({key:null,label:'Codec not yet available',reason});
+ const issue=(code,label,reason)=>({key:null,code,label,reason});
+ const unavailable=reason=>issue('unsupported','Codec not yet available',reason);
+ const incomplete=reason=>issue('incomplete','Package incomplete or inconsistent',reason);
+ const inputError=(code,message)=>Object.assign(new Error(message),{code});
+ const selectionIssue=error=>issue(error?.code||'unreadable',{
+  limit:'Selection exceeds demo limits',paths:'Folder paths not available',empty:'No files selected',
+  duplicate:'Duplicate file paths',invalid:'Invalid file path'
+ }[error?.code]||'Selection could not be checked',error?.message||'Choose the package again.');
+
  const ascii=bytes=>String.fromCharCode(...bytes);
  const utf8=new TextDecoder();
  const ignored=n=>n==='.DS_Store'||n==='Thumbs.db'||n.startsWith('._');
  const unsorted=(list,folder)=>{
   const rows=Array.from(list,f=>[folder?(f.webkitRelativePath||f.name):f.name,f]);
-  if(rows.some(([p])=>!p||p.includes('\\')||p.split('/').some(x=>!x||x==='.'||x==='..')))throw Error('A selected file has an invalid relative path.');
+  if(rows.some(([p])=>!p||p.includes('\\')||p.split('/').some(x=>!x||x==='.'||x==='..')))throw inputError('invalid','A selected file has an invalid relative path.');
   return rows.filter(([p])=>!p.split('/').some(ignored));
  };
  function prepare(list,folder,key){
   const rows=unsorted(list,folder);
-  if(!rows.length)throw Error('No camera files were selected.');
+  if(!rows.length)throw inputError('empty','No camera files were selected.');
   if(rows.length>maxCount||rows.some(([,f])=>f.size>maxFile)||rows.reduce((n,[,f])=>n+f.size,0)>maxTotal)
-   throw Error('For this demo, choose a short clip: up to 128 MiB per file, 512 MiB per package and 2,000 files.');
-  if(folder&&rows.some(([p])=>!p.includes('/')))throw Error('This picker did not preserve folder paths. Try a desktop browser for folder selection, or select the DNG and WAV files for a Blackmagic clip.');
+   throw inputError('limit','For this demo, choose a short clip: up to 128 MiB per file, 512 MiB per package and 2,000 files.');
+  if(folder&&rows.some(([p])=>!p.includes('/')))throw inputError('paths','This picker did not preserve folder paths. Try a desktop browser for folder selection, or select the DNG and WAV files for a Blackmagic clip.');
   let normalized=rows;
   if(folder){
    const first=rows[0][0].split('/')[0];
@@ -24,7 +32,7 @@ const CameraLocal=(()=>{
     normalized=rows.map(([p,f])=>[p.slice(first.length+1),f]);
    }
   }
-  if(new Set(normalized.map(([p])=>p.toUpperCase())).size!==normalized.length)throw Error('Some files share the same path or name. Select one complete package.');
+  if(new Set(normalized.map(([p])=>p.toUpperCase())).size!==normalized.length)throw inputError('duplicate','Some files share the same path or name. Select one complete package.');
   return normalized;
  }
  async function mp4(file){
@@ -167,18 +175,18 @@ const CameraLocal=(()=>{
   const paths=[...lookup.keys()];
   const hasSony=paths.some(p=>p.startsWith('BPAV/'));
   const hasDng=paths.some(p=>p.endsWith('.DNG'));
-  if(hasSony&&hasDng)return unavailable('This selection mixes camera packages. Choose one native package at a time.');
+  if(hasSony&&hasDng)return issue('mixed','Mixed camera packages','This selection mixes camera packages. Choose one native package at a time.');
   if(hasSony){
    const clips=paths.filter(p=>p.endsWith('.MP4'));
    const media=lookup.get('BPAV/MEDIAPRO.XML');
    if(!media||!clips.length||!(await xml(media))||paths.some(p=>!p.startsWith('BPAV/')||/\.(MOV|AVI|MXF|MTS|MKV|BRAW|R3D|WEBM)$/.test(p)))
-    return unavailable('This Sony package is incomplete or includes unsupported media. Select the original BPAV folder with its clip folders and media index.');
+    return incomplete('This Sony package is incomplete or includes unsupported media. Select the original BPAV folder with its clip folders and media index.');
    for(const clip of clips){
     const m=/^BPAV\/CLPR\/([^/]+)\/([^/]+)\.MP4$/.exec(clip);
     const stem=m&&'BPAV/CLPR/'+m[1]+'/'+m[2];
     const side=stem&&lookup.get(stem+'M01.XML'),index=stem&&lookup.get(stem+'I01.PPN');
     if(!m||m[1]!==m[2]||!index?.size||!side||!(await xml(side))||!(await mp4(lookup.get(clip))))
-     return unavailable('The Sony profile requires native MP4 clips with their matching XML and PPN sidecars. An exported or renamed MP4 isn’t enough.');
+     return incomplete('The Sony profile requires native MP4 clips with their matching XML and PPN sidecars. An exported or renamed MP4 isn’t enough.');
    }
    return {key:'sony',label:'Camera profile match: '+labels.sony,reason:'Found the BPAV media index, native clip folders, expected XML and PPN sidecars, and MP4 container headers.'};
   }
@@ -189,24 +197,24 @@ const CameraLocal=(()=>{
    const m=/^(.*?)(\d{2,})\.DNG$/.exec(name);
    const sameAudioFolder=wavs.length===1&&split(wavs[0])[0]===dir;
    if(!m||frames.length<2||!sameAudioFolder||paths.some(p=>split(p)[0]!==dir||!/\.(DNG|WAV|XML|TXT|JSON|XMP)$/.test(p)))
-    return unavailable('Select one native Blackmagic CinemaDNG clip folder, or select its numbered DNG frames together with the matching WAV. This preview does not support silent CinemaDNG or BRAW.');
+    return incomplete('Select one native Blackmagic CinemaDNG clip folder, or select its numbered DNG frames together with the matching WAV. This preview does not support silent CinemaDNG or BRAW.');
    const frameNumbers=[];
    let foundMaker=false;
    for(const p of frames){
     const n=/^(.*?)(\d{2,})\.DNG$/.exec(split(p)[1]);
-    if(!n||n[1]!==m[1]||n[2].length>12)return unavailable('The DNGs do not form a single numbered clip sequence.');
+    if(!n||n[1]!==m[1]||n[2].length>12)return incomplete('The DNGs do not form a single numbered clip sequence.');
     frameNumbers.push(Number(n[2]));
     const result=await dng(lookup.get(p));
-    if(!result||(result.maker&&!/BLACKMAGIC/i.test(result.maker)))return unavailable('The files did not pass this preview’s CinemaDNG header and camera metadata checks.');
+    if(!result||(result.maker&&!/BLACKMAGIC/i.test(result.maker)))return incomplete('The files did not pass this preview’s CinemaDNG header and camera metadata checks.');
     foundMaker||=!!result.maker;
    }
    frameNumbers.sort((a,b)=>a-b);
    if(!foundMaker||frameNumbers.some((n,i)=>i>0&&n!==frameNumbers[i-1]+1)||!(await wave(lookup.get(wavs[0]))))
-     return unavailable('The clip is missing Blackmagic camera metadata, has a gap in the numbered frames, or lacks a supported WAV.');
+     return incomplete('The clip is missing Blackmagic camera metadata, has a gap in the numbered frames, or lacks a supported WAV.');
    return {key:'blackmagic',label:'Camera profile match: '+labels.blackmagic,reason:'Found a continuous numbered sequence with DNG headers, Blackmagic maker metadata, and a companion WAV.'};
   }
   return unavailable('No supported camera package was found. A single exported clip cannot identify its camera. Choose an original Sony BPAV folder or a Blackmagic CinemaDNG clip with its companion WAV.');
  }
- return {prepare,inspect,labels,unavailable,declaredSonyMatches};
+ return {prepare,inspect,labels,unavailable,selectionIssue,declaredSonyMatches};
 })();
 if(typeof module!=='undefined')module.exports=CameraLocal;
