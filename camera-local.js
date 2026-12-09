@@ -38,6 +38,94 @@ const CameraLocal=(()=>{
   }
   return false;
  }
+ // Check a declared Sony format against the MP4 video sample description, not
+ // only the MP4 extension or container header. This reads bounded metadata.
+ function mp4Box(view,at,end){
+  if(end-at<8)return null;
+  const type=ascii(new Uint8Array(view.buffer,view.byteOffset+at+4,4));
+  let size=view.getUint32(at),head=8;
+  if(size===1){
+   if(view.byteLength-at<16||end-at<16)return null;
+   const large=view.getBigUint64(at+8);
+   if(large>BigInt(end-at))return null;
+   size=Number(large);head=16;
+  }else if(size===0)size=end-at;
+  if(size<head||size>end-at)return null;
+  return {type,start:at+head,end:at+size};
+ }
+ function children(view,start,end){
+  const list=[];
+  for(let at=start;at<end&&list.length<256;){
+   const box=mp4Box(view,at,end);
+   if(!box)return [];
+   list.push(box);at=box.end;
+  }
+  return list.at(-1)?.end===end?list:[];
+ }
+ function descriptorType(view,start,end,depth=0){
+  if(depth>3)return null;
+  for(let at=start;at<end;){
+   const id=view.getUint8(at++);let size=0,done=false;
+   for(let i=0;i<4&&at<end;i++){
+    const b=view.getUint8(at++);size=(size<<7)|(b&127);
+    if(!(b&128)){done=true;break;}
+   }
+   if(!done||at+size>end)return null;
+   const stop=at+size;
+   if(id===4&&size>=13)return view.getUint8(at);
+   if(id===3&&size>=3){
+    const flags=view.getUint8(at+2);
+    let sub=at+3+(flags&128?2:0);
+    if(flags&64){if(sub>=stop)return null;sub+=1+view.getUint8(sub);}
+    if(flags&32)sub+=2;
+    if(sub<=stop){const found=descriptorType(view,sub,stop,depth+1);if(found!==null)return found;}
+   }
+   at=stop;
+  }
+  return null;
+ }
+ function sampleIsMpeg2(view,entry){
+  if(entry.end-entry.start<78)return false;
+  if(/^(?:xdv[1-9a-f]|mp2v|m2v1|hdv[1-9a])$/.test(entry.type))return true;
+  if(entry.type!=='mp4v')return false;
+  const esds=children(view,entry.start+78,entry.end).find(x=>x.type==='esds');
+  if(!esds||esds.end-esds.start<5)return false;
+  const id=descriptorType(view,esds.start+4,esds.end);
+  return id!==null&&id>=0x60&&id<=0x65;
+ }
+ async function sonyVideoCodec(file){
+  if(!await mp4(file))return false;
+  for(let offset=0,boxes=0;offset+8<=file.size&&boxes<64;boxes++){
+   const head=new DataView(await file.slice(offset,offset+16).arrayBuffer());
+   const localBox=mp4Box(head,0,file.size-offset);
+   if(!localBox)return false;
+   if(localBox.type==='moov'){
+    if(localBox.end-localBox.start>2*MiB)return false;
+    const view=new DataView(await file.slice(offset+localBox.start,offset+localBox.end).arrayBuffer());
+    const find=(b,type)=>children(view,b.start,b.end).find(x=>x.type===type);
+    let streams=0;
+    for(const trak of children(view,0,view.byteLength).filter(x=>x.type==='trak')){
+     const mdia=find(trak,'mdia'),handler=mdia&&find(mdia,'hdlr');
+     if(!handler||handler.end-handler.start<12)continue;
+     if(ascii(new Uint8Array(view.buffer,handler.start+8,4))!=='vide')continue;
+     const minf=find(mdia,'minf'),stbl=minf&&find(minf,'stbl'),stsd=stbl&&find(stbl,'stsd');
+     if(!stsd||stsd.end-stsd.start<8)return false;
+     const list=children(view,stsd.start+8,stsd.end),count=view.getUint32(stsd.start+4);
+     if(!count||list.length!==count||!list.every(x=>sampleIsMpeg2(view,x)))return false;
+     streams++;
+    }
+    return streams>0;
+   }
+   offset+=localBox.end;
+  }
+  return false;
+ }
+ async function declaredSonyMatches(rows){
+  const clips=rows.filter(([p])=>/\.mp4$/i.test(p));
+  if(!clips.length)return false;
+  for(const [,file] of clips)if(!await sonyVideoCodec(file))return false;
+  return true;
+ }
  async function xml(file){
   const s=utf8.decode(await file.slice(0,1024).arrayBuffer());
   return /^\s*<(?:\?xml\s|[A-Za-z_:][\w:.-]*(?:\s|\/?>))/.test(s);
@@ -119,6 +207,6 @@ const CameraLocal=(()=>{
   }
   return unavailable('No supported camera package was found. A single exported clip cannot identify its camera. Choose an original Sony BPAV folder or a Blackmagic CinemaDNG clip with its companion WAV.');
  }
- return {prepare,inspect,labels,unavailable};
+ return {prepare,inspect,labels,unavailable,declaredSonyMatches};
 })();
 if(typeof module!=='undefined')module.exports=CameraLocal;

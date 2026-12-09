@@ -2,6 +2,12 @@
 const fs=require("node:fs"),vm=require("node:vm"),assert=require("node:assert/strict"),{createHash,webcrypto}=require("node:crypto");
 const CameraLocal=require("./camera-local.js");
 const mp4=Buffer.from("00000018667479706d703432000000006d70343269736f6d","hex");
+const ext=(tag,...parts)=>{const p=Buffer.concat(parts),h=Buffer.alloc(8);h.writeUInt32BE(8+p.length);h.write(tag,4);return Buffer.concat([h,p]);};
+function testVideo(tag){
+ const hdlr=Buffer.alloc(12);hdlr.write("vide",8);
+ const stsd=Buffer.alloc(8);stsd.writeUInt32BE(1,4);
+ return Buffer.concat([mp4,ext("moov",ext("trak",ext("mdia",ext("hdlr",hdlr),ext("minf",ext("stbl",ext("stsd",stsd,ext(tag,Buffer.alloc(78))))))))]);
+}
 const wave=Buffer.from("524946462400000057415645","hex");
 function dng(maker="Blackmagic Design",version=true){
  const txt=Buffer.from(maker+"\0"), count=version?2:1, ptr=8+2+12*count+4;
@@ -64,6 +70,23 @@ async function run(){
   await ids.verify.click();assert.equal(ids.resultTitle.textContent,"Mismatch: file missing");
   ids.reset.click();assert.equal(ids.saveReceipt.hidden,true);assert.equal(ids.baselineHash.textContent,"Not recorded");
  }
+ ids.expectedFormat.value="sony";ctx.source=sony("BPAV",testVideo("xdv1"));
+ await vm.runInContext("sourcePicked(source,true)",ctx);
+ assert.equal(ids.detectedProfile.textContent,"Expected format matches: Sony XDCAM EX");
+ assert.match(ids.detectionReason.textContent,/video track metadata also identifies MPEG-2/);
+ await ids.ingest.click();assert.equal(vm.runInContext("receipt.expectedProfile",ctx),"sony");
+ assert.equal(ids.expectedFormat.disabled,true);
+ ids.reset.click();assert.equal(ids.expectedFormat.value,"auto");
+ ids.expectedFormat.value="sony";ctx.source=sony("BPAV",testVideo("avc1"));
+ await vm.runInContext("sourcePicked(source,true)",ctx);
+ assert.equal(ids.detectedProfile.textContent,"Expected codec not confirmed");assert.equal(ids.ingest.disabled,true);
+ ids.expectedFormat.value="auto";await ids.expectedFormat.change();
+ assert.equal(ids.detectedProfile.textContent,"Camera profile match: Sony XDCAM EX");assert.equal(ids.ingest.disabled,false);
+ ids.expectedFormat.value="blackmagic";await ids.expectedFormat.change();
+ assert.equal(ids.detectedProfile.textContent,"Expected format does not match");assert.equal(ids.ingest.disabled,true);
+ ids.expectedFormat.value="blackmagic";ctx.source=cinema();
+ await vm.runInContext("sourcePicked(source,true)",ctx);
+ assert.equal(ids.detectedProfile.textContent,"Expected format matches: Blackmagic CinemaDNG");assert.equal(ids.ingest.disabled,false);
  ctx.unsupported=[file("Export.MOV",mp4)];await vm.runInContext("sourcePicked(unsupported,false)",ctx);
  assert.equal(ids.detectedProfile.textContent,"Codec not yet available");assert.equal(ids.ingest.disabled,true);assert.equal(ids.verify.disabled,true);
  console.log("PASS: native-like binary fixtures, unsupported/malformed/mixed inputs, real SHA-256 byte comparison, receipt, reset.");

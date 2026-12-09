@@ -68,6 +68,9 @@
 .sample-title{overflow-wrap:anywhere}
 #saveReceipt{margin-top:6px}
 @media(max-width:710px){.demo-overview{grid-template-columns:1fr;gap:12px}.intake-hint{padding-inline:13px}.console-top .source-actions{margin-left:0}}
+ .expected-format{display:flex;flex-direction:column;gap:3px;min-width:0;font-size:.78rem;font-weight:700;color:var(--ink)}
+.expected-format select{display:block;width:100%;min-height:44px;max-width:100%;padding:6px 8px;border:1px solid var(--blue);border-radius:2px;background:var(--white);color:var(--ink);font:inherit}
+@media(max-width:710px){.expected-format{flex-basis:100%}}
 </style></head><body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="wrap"><a href="#" class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect x="1" y="1" width="34" height="34" rx="2" fill="none" stroke="currentColor"/><path d="M8 24h6l5-12h9m-20 0h5m11 12h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Signal Bridge Protocol</a><nav aria-label="Main"><a href="#demo">Live demo</a><a href="#trust">Method</a><a href="#roadmap">Roadmap</a></nav></div></header>
@@ -86,8 +89,11 @@
 <section class="section" id="demo"><div class="wrap"><div class="demo-overview"><div class="intro"><p class="eyebrow">Interactive demonstration</p><h2 class="demo-lockup"><span class="demo-lockup-top"><span>RECORD.</span> <svg class="demo-lockup-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 12h17m-7-7 7 7-7 7"/></svg> <span>OFFLOAD.</span> <svg class="demo-lockup-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3v17m-7-7 7 7 7-7"/></svg></span> <span class="demo-lockup-bottom">AUTHENTICATE.</span></h2><p>Open an original camera folder or try a sample. Signal Bridge checks for a supported camera profile, then records a SHA-256 fingerprint at offload. Compare a second copy to see what, if anything, changed.</p></div>
 <aside class="coverage"><strong>Two camera profiles to start</strong><p>Sony XDCAM EX (BPAV) and Blackmagic CinemaDNG (DNG + WAV). Early grant funding would help us collect native clips from more cameras and test each format before adding it to the library.</p></aside></div>
 <div class="console" aria-label="Offload demonstration"><div class="console-top"><strong>Signal Bridge Vault</strong><span>Local demo · Real SHA-256</span>
-<div class="source-actions" role="group" aria-label="Select source footage"><button type="button" class="btn" id="openSourceFolder">Open camera folder</button><button type="button" class="btn secondary" id="openSourceFiles">Choose files</button>
+<div class="source-actions" role="group" aria-label="Select source footage">
+<label class="expected-format" for="expectedFormat">Expected camera format (optional)
+<select id="expectedFormat" aria-describedby="expectedHelp"><option value="auto" selected>Auto-detect (default)</option><option value="sony">Sony XDCAM EX (MPEG-2 / BPAV)</option><option value="blackmagic">Blackmagic CinemaDNG (DNG + WAV)</option></select></label><button type="button" class="btn" id="openSourceFolder">Open camera folder</button><button type="button" class="btn secondary" id="openSourceFiles">Choose files</button>
 <input type="file" id="sourceFolder" multiple webkitdirectory hidden aria-label="Original camera folder"><input type="file" id="sourceFiles" multiple hidden aria-label="Original camera files"></div></div>
+<p class="intake-hint" id="expectedHelp">Leave it on auto or tell us what you expect. The app checks the files either way; choosing a format won’t make it pass. Your browser can’t tell a camera card from an identical copy on a drive.</p>
 <p class="intake-hint" id="intakeHint"><strong>Files stay on this device.</strong> Use a short original clip with its companion files. For Sony, select the BPAV folder; for Blackmagic, select its clip folder or all its DNG frames and WAV together. If your phone doesn’t offer folder selection, try the built-in sample or use a desktop browser for Sony.</p>
 <div class="steps">
 <div class="step"><span class="counter">01</span><h3>Inspect the package</h3><p>Try your own footage above or use a built-in sample. The camera profile is detected automatically when you pick your files.</p><strong class="sample-title" id="sampleName">Sample 01 of 03</strong><div class="small-actions"><button type="button" class="btn secondary" id="inspect">Inspect sample package</button><button type="button" class="sample-nav" id="nextSample">Open next sample</button></div><p id="sampleSummary"></p><details class="details"><summary>View package files</summary><ul class="files mono" id="fileList" tabindex="0" aria-label="Selected package files"></ul></details></div>
@@ -132,7 +138,7 @@
 <section class="section pitch" id="partnerships"><div class="wrap"><div><p class="eyebrow">Research and pilot funding</p><h2>Help test the next camera.</h2></div><div><p>A portion of grant funding would go toward documenting and testing the native recording formats used by professional cameras worldwide. We’ll start with Sony and Blackmagic, then expand one verified camera profile at a time.</p><p>The next step is to broaden camera coverage, independently validate the method, and pilot the authorized Vault with media organizations.</p></div></div></section>
 
 </main><footer class="footer"><div class="wrap"><span>Signal Bridge Protocol · Development preview</span><a href="#demo">Back to the demo</a></div></footer>
-<script src="./camera-local.js?v=1"></script>
+<script src="./camera-local.js?v=2"></script>
 <script>
 "use strict";
 const byId=id=>document.getElementById(id);
@@ -205,7 +211,28 @@ const compare=(baseline,current)=>{
 };
 const set=(id,value)=>byId(id).textContent=value;
 const variants=[...document.querySelectorAll("[data-case]")];
-let current="sony",inspection=null,scenario="clean",baseline=null,busy=false,localRows=null,copyRows=null,receipt=null;
+let current="sony",inspection=null,scenario="clean",baseline=null,busy=false,localRows=null,copyRows=null,receipt=null,observed=null;
+const expectedKey=()=>byId("expectedFormat").value||"auto";
+function compareExpected(found){
+ const key=expectedKey();
+ if(key==="auto")return found;
+ const name=CameraLocal.labels[key];
+ if(!found.key)return {...found,reason:"Expected "+name+". "+found.reason};
+ if(found.key!==key)return {key:null,label:"Expected format does not match",reason:"You selected "+name+", but the package matches "+CameraLocal.labels[found.key]+". Choose the matching format or use auto-detect to continue."};
+ return {...found,label:"Expected format matches: "+name,reason:localRows?found.reason:"Sample simulation. "+found.reason};
+}
+async function reviewObservation(){
+ if(!observed)return;
+ const result=compareExpected(observed);
+ if(localRows&&expectedKey()==="sony"&&result.key==="sony"){
+  if(!await CameraLocal.declaredSonyMatches(localRows)){
+   showDetection({key:null,label:"Expected codec not confirmed",reason:"The BPAV structure matches Sony XDCAM EX, but the video track metadata did not confirm MPEG-2. Check that you chose the original Sony clip and companion files."});
+   return;
+  }
+  result.reason+=" The MP4 video track metadata also identifies MPEG-2.";
+ }
+ showDetection(result);
+}
 const readList=rows=>byId("fileList").replaceChildren(...rows.slice(0,120).map(([path])=>{
  const li=document.createElement("li");li.textContent=path;return li;
 }),...(rows.length>120?[Object.assign(document.createElement("li"),{textContent:"… plus "+(rows.length-120)+" more files"})]:[]));
@@ -219,13 +246,14 @@ function controls(){
  byId("sampleScenarios").hidden=!!localRows;byId("sampleVerifyHelp").hidden=!!localRows;
  byId("localCopyActions").hidden=!localRows;byId("localVerifyHelp").hidden=!localRows;byId("copySummary").hidden=!localRows;
  byId("saveReceipt").hidden=!receipt;byId("saveReceipt").disabled=busy;
+ byId("expectedFormat").disabled=busy||!!baseline;
  for(const id of ["openSourceFolder","openSourceFiles"])byId(id).disabled=busy;
  for(const id of ["openCopyFolder","openCopyFiles"])byId(id).disabled=busy||!baseline;
  variants.forEach(b=>{b.disabled=busy;b.setAttribute("aria-pressed",String(b.dataset.case===scenario));});
  byId("ingest").disabled=busy||!inspection?.key||!!baseline;byId("verify").disabled=busy||!baseline||(!!localRows&&!copyRows);byId("reset").disabled=busy;
 }
 function choose(key){
- current=key;inspection=null;scenario="clean";baseline=null;localRows=null;copyRows=null;receipt=null;
+ current=key;inspection=null;scenario="clean";baseline=null;localRows=null;copyRows=null;receipt=null;observed=null;
  set("copySummary","");
  set("sampleName","Sample 0"+(sampleKeys.indexOf(current)+1)+" of 0"+sampleKeys.length);
  set("detectionReason","Inspect the sample to see its proposed package format.");
@@ -242,14 +270,14 @@ async function run(job){
 }
 function inspect(){
  if(busy||inspection)return;
- showDetection(detectProfile(examples[current].files));
+ observed=detectProfile(examples[current].files);showDetection(compareExpected(observed));
 }
 function showDetection(found){
  inspection=found;
  set("detectedProfile",inspection.label);byId("detectedProfile").hidden=false;
  byId("detectedProfile").className="profile-result"+(inspection.key?"":" unrecognized");
  set("detectionReason",inspection.reason);
- if(!inspection.key)set("vaultStatus","Offload unavailable");
+ if(!baseline){set("vaultStatus",inspection.key?"Waiting for offload":"Offload unavailable");byId("vaultStatus").className="receipt status";}
  controls();
 }
 async function ingest(){
@@ -257,7 +285,7 @@ async function ingest(){
  set("vaultStatus","Recording the package…");
  const rows=localRows||examples[current].files;
  baseline=await snapshot(inspection.key,rows);
- receipt={version:"signal-bridge-demo-v1",createdAt:new Date().toISOString(),source:localRows?"local-camera-package":"synthetic-sample",profile:inspection.key,sha256:baseline.digest,files:baseline.rows,signed:false};
+ receipt={version:"signal-bridge-demo-v1",createdAt:new Date().toISOString(),source:localRows?"local-camera-package":"synthetic-sample",profile:inspection.key,expectedProfile:expectedKey()==="auto"?null:expectedKey(),sha256:baseline.digest,files:baseline.rows,signed:false};
  set("baselineHash",baseline.digest);set("baselineText",(localRows?CameraLocal.labels[inspection.key]:examples[inspection.key].label)+" · "+baseline.rows.length+" files recorded");
  set("receiptText","This browser recorded relative paths, byte sizes, and SHA-256 fingerprints. Download the unsigned receipt to keep that inventory. The demo cannot import saved receipts or prove sensor origin.");
  byId("receiptDetails").hidden=false;set("vaultStatus","Ingest record created");byId("vaultStatus").className="receipt status ok";clearResult();
@@ -278,7 +306,8 @@ byId("nextSample").addEventListener("click",()=>{if(!busy)choose(localRows?"sony
 variants.forEach(b=>b.addEventListener("click",()=>{scenario=b.dataset.case;clearResult();controls();}));
 byId("ingest").addEventListener("click",()=>run(ingest));
 byId("verify").addEventListener("click",()=>run(verify));
-byId("reset").addEventListener("click",()=>choose("sony"));
+byId("reset").addEventListener("click",()=>{byId("expectedFormat").value="auto";choose("sony");});
+byId("expectedFormat").addEventListener("change",()=>{if(observed&&!baseline)return run(reviewObservation);});
 async function sourcePicked(files,folder){
  if(!files.length||busy)return;
  await run(async()=>{
@@ -292,8 +321,8 @@ async function sourcePicked(files,folder){
    localRows=CameraLocal.prepare(files,folder);
    readList(localRows);
    set("sampleSummary",localRows.length+" files selected locally.");
-   showDetection(await CameraLocal.inspect(localRows));
-  }catch(e){set("sampleSummary","No source package loaded.");showDetection(CameraLocal.unavailable(e?.message||"Could not read the selection."));}
+   observed=await CameraLocal.inspect(localRows);await reviewObservation();
+  }catch(e){set("sampleSummary","No source package loaded.");observed=CameraLocal.unavailable(e?.message||"Could not read the selection.");await reviewObservation();}
  });
 }
 function copyPicked(files,folder){
