@@ -2,6 +2,10 @@
 
 Static GitHub Pages site with the Signal Bridge pitch film and browser-local proof of concept. Open `index.html` from a static server to play the film with captions and try the demo.
 
+## Pitch playback
+
+The film starts once when it comes into view, with a quieter mix. If audible autoplay is blocked, it starts muted and shows a sound button. Reduced-motion users can start it manually. The picture edit and captions are unchanged.
+
 ## Demo flow
 
 Inspect a sample camera package. The demo infers a profile from file paths and package structure, then asks for confirmation before offload. Sony XDCAM-style and Blackmagic CinemaDNG samples are synthetic. The third sample is intentionally unrecognized; it cannot produce a record.
