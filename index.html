@@ -53,6 +53,12 @@
  .hero-heading{grid-row:1;grid-column:1}.hero .pitch-player{grid-row:2;grid-column:1;margin:0;width:100%;max-width:none}.hero-body{grid-row:3;grid-column:1}.hero-body .lead{margin-top:13px}
  .method-layout{grid-template-columns:minmax(0,1fr);gap:19px}
 }
+/* Optical edges set from Lato Heavy’s uppercase ink bounds, not its side bearings. */
+.demo-lockup{font-size:min(3.35rem,8.3vw);font-weight:800;line-height:.99;letter-spacing:0;text-wrap:nowrap}
+.demo-lockup>span{display:block;width:max-content;white-space:nowrap}
+.demo-lockup>.demo-lockup-top{display:flex;align-items:center;gap:.11em;margin-inline-start:-.076em}
+.demo-lockup-arrow{width:.43em;height:.43em;flex:none;color:var(--blue)}
+.demo-lockup-bottom{font-size:1.3257em;margin-inline-start:.009em}
 </style></head><body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="wrap"><a href="#" class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect x="1" y="1" width="34" height="34" rx="2" fill="none" stroke="currentColor"/><path d="M8 24h6l5-12h9m-20 0h5m11 12h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Signal Bridge Protocol</a><nav aria-label="Main"><a href="#demo">Live demo</a><a href="#trust">Method</a><a href="#roadmap">Roadmap</a></nav></div></header>
@@ -69,7 +75,7 @@
 <figcaption class="art-caption" id="pitch-caption"><span>English captions available</span></figcaption>
 </figure>
 <div class="hero-body"><h2>Keep your footage tethered to reality.</h2><p class="hero-subheadline">Maintain the trust you’ve earned.</p><p class="lead">Protect your footage before you have to defend yourself. Signal Bridge records a unique digital fingerprint for your original footage as it comes off the camera card, so you can show whether a copy still matches.</p><div class="actions"><a class="btn" href="#demo">Try the offload demo<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 2v11m-4-4 4 4 4-4"/></svg></a><a href="#trust">What this verifies</a></div></div></section>
-<section class="section" id="demo"><div class="wrap"><div class="intro"><p class="eyebrow">Interactive demonstration</p><h2>Offload. Record. Verify.</h2><p>Inspect a sample package, confirm the detected format, then compare a working copy with the ingest record. The samples are synthetic. No camera footage is uploaded or processed by a server.</p></div>
+<section class="section" id="demo"><div class="wrap"><div class="intro"><p class="eyebrow">Interactive demonstration</p><h2 class="demo-lockup"><span class="demo-lockup-top"><span>RECORD.</span> <svg class="demo-lockup-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 12h17m-7-7 7 7-7 7"/></svg> <span>OFFLOAD.</span> <svg class="demo-lockup-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3v17m-7-7 7 7 7-7"/></svg></span> <span class="demo-lockup-bottom">AUTHENTICATE.</span></h2><p>Inspect a sample package, confirm the detected format, then compare a working copy with the ingest record. The samples are synthetic. No camera footage is uploaded or processed by a server.</p></div>
 <aside class="coverage"><strong>Designed for professional camera workflows</strong><p>This demo recognizes synthetic Sony XDCAM-style and Blackmagic CinemaDNG packages. More professional formats can be added as profiles and validated on real media. A package profile match doesn’t establish sensor origin.</p></aside>
 <div class="console" aria-label="Offload demonstration"><div class="console-top"><strong>Signal Bridge Vault</strong><span>Simulated intake · Real SHA-256</span></div>
 <div class="steps">
