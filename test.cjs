@@ -29,7 +29,7 @@ async function check(crypto){
   ids.nextSample.click();
  }
  assert.equal(ids.sampleName.textContent,"Sample 03 of 03");
- ids.inspect.click();assert.equal(ids.detectedProfile.textContent,"Format not recognized");assert.equal(ids.vaultStatus.textContent,"Offload unavailable");assert.equal(ids.ingest.disabled,true);assert.equal(ids.verify.disabled,true);
+ ids.inspect.click();assert.equal(ids.detectedProfile.textContent,"Codec not yet available");assert.equal(ids.vaultStatus.textContent,"Offload unavailable");assert.equal(ids.ingest.disabled,true);assert.equal(ids.verify.disabled,true);
  await vm.runInContext("ingest()",ctx);assert.equal(ids.baselineHash.textContent,"Not recorded");
  ids.reset.click();assert.equal(ids.sampleName.textContent,"Sample 01 of 03");assert.equal(ids.detectedProfile.hidden,true);assert.equal(ids.verify.disabled,true);assert.equal(ids.baselineHash.textContent,"Not recorded");
 }
