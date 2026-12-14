@@ -46,7 +46,7 @@ async function run(){
  const ids=Object.fromEntries([...html.matchAll(/ id="([^"]+)"/g)].map(m=>[m[1],E()]));
  const ctx=vm.createContext({CameraLocal,TextEncoder,File,crypto:webcrypto,document:{getElementById:k=>ids[k],querySelectorAll:()=>[],createElement:E}});
  vm.runInContext(js,ctx);
- for(const [profile,source] of [["sony",sony()],["blackmagic",cinema()]]){
+ for(const [profile,source] of [["sony",sony("BPAV",testVideo("xdv1"))],["blackmagic",cinema()]]){
   ctx.source=source;
   await vm.runInContext("sourcePicked(source,true)",ctx);
   assert.equal(ids.detectedProfile.textContent,"Camera profile match: "+CameraLocal.labels[profile]);
@@ -54,7 +54,7 @@ async function run(){
   await ids.ingest.click();
   const receipt=vm.runInContext("receipt",ctx);
   assert.equal(receipt.source,"local-camera-package");assert.equal(receipt.profile,profile);assert.equal(receipt.signed,false);
-  assert.equal(receipt.evidence.videoFormat,profile==="sony"?"mp4-container-only":"cinema-dng-headers");
+  assert.equal(receipt.evidence.videoFormat,profile==="sony"?"mpeg2-track-metadata":"cinema-dng-headers");
   assert.equal(receipt.evidence.cardOrigin,"not-verified");
   assert.equal(receipt.evidence.captureTime,"not-verified");
   assert.equal(receipt.evidence.offloadTimeSource,"browser-clock-not-independently-timestamped");
@@ -83,16 +83,57 @@ async function run(){
  ids.reset.click();assert.equal(ids.expectedFormat.value,"auto");
  ids.expectedFormat.value="sony";ctx.source=sony("BPAV",testVideo("avc1"));
  await vm.runInContext("sourcePicked(source,true)",ctx);
- assert.equal(ids.detectedProfile.textContent,"Expected codec not confirmed");assert.equal(ids.ingest.disabled,true);
+ assert.equal(ids.detectedProfile.textContent,"Sony BPAV layout detected · codec not confirmed");assert.equal(ids.ingest.disabled,true);
  ids.expectedFormat.value="auto";await ids.expectedFormat.change();
- assert.equal(ids.detectedProfile.textContent,"Camera profile match: Sony XDCAM EX");assert.equal(ids.ingest.disabled,false);
+ assert.equal(ids.detectedProfile.textContent,"Sony BPAV layout detected · codec not confirmed");assert.equal(ids.ingest.disabled,true);
+ ctx.source=sony("BPAV",testVideo("xdv1"));await vm.runInContext("sourcePicked(source,true)",ctx);
  ids.expectedFormat.value="blackmagic";await ids.expectedFormat.change();
  assert.equal(ids.detectedProfile.textContent,"Expected format does not match");assert.equal(ids.ingest.disabled,true);
  ids.expectedFormat.value="blackmagic";ctx.source=cinema();
  await vm.runInContext("sourcePicked(source,true)",ctx);
  assert.equal(ids.detectedProfile.textContent,"Expected format matches: Blackmagic CinemaDNG");assert.equal(ids.ingest.disabled,false);
  ctx.oversize=[{name:"big",size:129*1024*1024}];await vm.runInContext("sourcePicked(oversize,false)",ctx);
- assert.equal(ids.detectedProfile.textContent,"Selection exceeds demo limits");assert.equal(ids.ingest.disabled,true);
+ assert.equal(ids.detectedProfile.textContent,"Codec not yet available");assert.equal(ids.ingest.disabled,true);
+ // Model the user's full-card hierarchy and 5.6 GB total using virtual files.
+ // Advertised media size is large, and reading a whole clip intentionally throws.
+ let bytesRead=0;
+ const virtual=(path,mask,size)=>{
+  const head=mask.subarray(0,mp4.length),moov=mask.subarray(mp4.length),mdat=Buffer.alloc(8);
+  mdat.writeUInt32BE(size-head.length-moov.length);mdat.write("mdat",4);
+  const initial=Buffer.concat([head,mdat]), tail=size-moov.length;
+  return {name:path.split("/").at(-1),webkitRelativePath:path,size,
+   slice(a,b){const n=Math.min(size,b)-a;assert(n>=0&&n<=2*1024*1024);bytesRead+=n;
+    const buf=Buffer.alloc(n);
+    for(const [from,data] of [[0,initial],[tail,moov]]){
+     const l=Math.max(a,from),r=Math.min(a+n,from+data.length);
+     if(l<r)data.copy(buf,l-a,l-from,r-from);
+    }
+    return new Blob([buf]);
+   },arrayBuffer(){throw new Error("Detection read the whole video");}};
+ };
+ const sonyRoot="NO NAME/PRIVATE/SONY/BPAV";
+ const card=[file("NO NAME/DCIM/TEST.JPG","ignore"),file(sonyRoot+"/MEDIAPRO.XML","<media/>")];
+ for(let i=0;i<28;i++){
+  const stem=sonyRoot+"/CLPR/CLIP"+i+"/CLIP"+i;
+  card.push(virtual(stem+".MP4",testVideo("xdv1"),200_000_000),file(stem+"M01.XML","<clip/>"),file(stem+"I01.PPN","index"));
+ }
+ ids.expectedFormat.value="auto";ctx.card=card;
+ await vm.runInContext("sourcePicked(card,true)",ctx);
+ assert.equal(ids.detectedProfile.textContent,"Camera profile match: Sony XDCAM EX");
+ assert.match(ids.detectionReason.textContent,/5 clip headers checked of 28 clips/);
+ assert.match(ids.codecEvidence.textContent,/sampled video/);
+ assert.equal(ids.vaultStatus.textContent,"Format detected · above demo offload limits");
+ assert.equal(ids.ingest.disabled,true);assert.equal(ids.baselineHash.textContent,"Not recorded");
+ await vm.runInContext("ingest()",ctx);
+ assert.equal(vm.runInContext("receipt",ctx),null);
+ assert.ok(bytesRead<256_000,bytesRead+" bytes read");
+ for(const root of ["BPAV","SONY/BPAV","PRIVATE/SONY/BPAV","CARD/PRIVATE/SONY/BPAV"]){
+  const result=await CameraLocal.detect(sony(root,testVideo("xdv1")),true);
+  assert.equal(result.found.key,"sony");
+  assert.equal(result.rows[0][0],"BPAV/MEDIAPRO.XML");
+ }
+ assert.equal((await CameraLocal.detect(sony("CARD/PRIVATE/SONY/BPAV",testVideo("xdv1")).slice(0,-1),true)).found.code,"incomplete");
+ await assert.rejects(CameraLocal.detect([...sony(),...sony("PRIVATE/SONY/BPAV")],true),/one camera card/);
  ctx.incomplete=cinema().slice(0,-1);await vm.runInContext("sourcePicked(incomplete,false)",ctx);
  assert.equal(ids.detectedProfile.textContent,"Package incomplete or inconsistent");assert.equal(ids.ingest.disabled,true);
  ctx.unsupported=[file("Export.MOV",mp4)];await vm.runInContext("sourcePicked(unsupported,false)",ctx);

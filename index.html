@@ -93,10 +93,10 @@
 <div class="console" aria-label="Offload demonstration"><div class="console-top"><strong>Signal Bridge Vault</strong><span>Local demo · Real SHA-256</span>
 <div class="source-actions" role="group" aria-label="Select source footage">
 <label class="expected-format" for="expectedFormat">Expected camera format (optional)
-<select id="expectedFormat" aria-describedby="expectedHelp"><option value="auto" selected>Auto-detect (default)</option><option value="sony">Sony XDCAM EX (MPEG-2 / BPAV)</option><option value="blackmagic">Blackmagic CinemaDNG (DNG + WAV)</option></select></label><button type="button" class="btn" id="openSourceFolder">Open camera folder</button><button type="button" class="btn secondary" id="openSourceFiles">Choose files</button>
+<select id="expectedFormat" aria-describedby="expectedHelp"><option value="auto" selected>Auto-detect (default)</option><option value="sony">Sony XDCAM EX (MPEG-2 / BPAV)</option><option value="blackmagic">Blackmagic CinemaDNG (DNG + WAV)</option></select></label><button type="button" class="btn" id="openSourceFolder">Detect camera card</button><button type="button" class="btn secondary" id="openSourceFiles">Choose files</button>
 <input type="file" id="sourceFolder" multiple webkitdirectory hidden aria-label="Original camera folder"><input type="file" id="sourceFiles" multiple hidden aria-label="Original camera files"></div></div>
 <p class="intake-hint" id="expectedHelp">Leave it on auto or tell us what you expect. The app checks the files either way; choosing a format won’t make it pass. Your browser can’t tell a camera card from an identical copy on a drive. Reset the demo or start a new package to change the expected format after offload.</p>
-<p class="intake-hint" id="intakeHint"><strong>Files stay on this device.</strong> Use a short original clip with its companion files. Limits: 128 MiB per file, 512 MiB per package and 2,000 files. For Sony, select the BPAV folder; for Blackmagic, select its clip folder or all its DNG frames and WAV together. If your phone doesn’t offer folder selection, try the built-in sample or use a desktop browser for Sony.</p>
+<p class="intake-hint" id="intakeHint"><strong>Files stay on this device.</strong> Insert the card, click Detect camera card, and select the mounted card in the browser picker. You can also select its BPAV folder directly. Detection checks the package layout and file headers without copying footage. For Blackmagic, choose one CinemaDNG clip folder or its DNG frames and WAV. Existing offload limits are unchanged.</p>
 <div class="steps">
 <div class="step"><span class="counter">01</span><h3>Inspect the package</h3><p>Try your own footage above or use a built-in sample. The camera profile is detected automatically when you pick your files.</p><strong class="sample-title" id="sampleName">Sample 01 of 03</strong><div class="small-actions"><button type="button" class="btn secondary" id="inspect">Inspect sample package</button><button type="button" class="sample-nav" id="nextSample">Open next sample</button></div><p id="sampleSummary"></p><details class="details"><summary>View package files</summary><ul class="files mono" id="fileList" tabindex="0" aria-label="Selected package files"></ul></details></div>
 <div class="step"><span class="counter">02</span><h3>Confirm format &amp; offload</h3><div role="status" aria-live="polite"><strong class="profile-result" id="detectedProfile" hidden></strong><p id="detectionReason">Inspect the sample to see its proposed package format.</p></div>
@@ -141,7 +141,7 @@
 <section class="section pitch" id="partnerships"><div class="wrap"><div><p class="eyebrow">Research and pilot funding</p><h2>Help test the next camera.</h2></div><div><p>A portion of grant funding would go toward documenting and testing the native recording formats used by professional cameras worldwide. We’ll start with Sony and Blackmagic, then expand one verified camera profile at a time.</p><p>The next step is to broaden camera coverage, independently validate the method, and pilot the authorized Vault with media organizations.</p></div></div></section>
 
 </main><footer class="footer"><div class="wrap"><span>Signal Bridge Protocol · Development preview</span><a href="#demo">Back to the demo</a></div></footer>
-<script src="./camera-local.js?v=3"></script>
+<script src="./camera-local.js?v=4"></script>
 <script>
 "use strict";
 const byId=id=>document.getElementById(id);
@@ -214,7 +214,7 @@ const compare=(baseline,current)=>{
 };
 const set=(id,value)=>byId(id).textContent=value;
 const variants=[...document.querySelectorAll("[data-case]")];
-let current="sony",inspection=null,scenario="clean",baseline=null,busy=false,localRows=null,copyRows=null,receipt=null,observed=null;
+let current="sony",inspection=null,scenario="clean",baseline=null,busy=false,localRows=null,copyRows=null,receipt=null,observed=null,intakeLimited=false;
 const expectedKey=()=>byId("expectedFormat").value||"auto";
 function compareExpected(found){
  const key=expectedKey();
@@ -224,18 +224,8 @@ function compareExpected(found){
  if(found.key!==key)return {key:null,label:"Expected format does not match",reason:"You selected "+name+", but the package matches "+CameraLocal.labels[found.key]+". Choose the matching format or use auto-detect to continue."};
  return {...found,label:"Expected format matches: "+name,reason:localRows?found.reason:"Sample simulation. "+found.reason};
 }
-async function reviewObservation(){
- if(!observed)return;
- const result=compareExpected(observed);
- if(localRows&&expectedKey()==="sony"&&result.key==="sony"){
-  if(!await CameraLocal.declaredSonyMatches(localRows)){
-   showDetection({key:null,label:"Expected codec not confirmed",reason:"The BPAV structure matches Sony XDCAM EX, but the video track metadata did not confirm MPEG-2. Check that you chose the original Sony clip and companion files."});
-   return;
-  }
-  result.reason+=" The MP4 video track metadata also identifies MPEG-2.";
-  result.codecEvidence="mpeg2-track-metadata";
- }
- showDetection(result);
+function reviewObservation(){
+ if(observed)showDetection(compareExpected(observed));
 }
 const readList=rows=>byId("fileList").replaceChildren(...rows.slice(0,120).map(([path])=>{
  const li=document.createElement("li");li.textContent=path;return li;
@@ -254,10 +244,10 @@ function controls(){
  for(const id of ["openSourceFolder","openSourceFiles"])byId(id).disabled=busy;
  for(const id of ["openCopyFolder","openCopyFiles"])byId(id).disabled=busy||!baseline;
  variants.forEach(b=>{b.disabled=busy;b.setAttribute("aria-pressed",String(b.dataset.case===scenario));});
- byId("ingest").disabled=busy||!inspection?.key||!!baseline;byId("verify").disabled=busy||!baseline||(!!localRows&&!copyRows);byId("reset").disabled=busy;
+ byId("ingest").disabled=busy||!inspection?.key||!!baseline||intakeLimited;byId("verify").disabled=busy||!baseline||(!!localRows&&!copyRows);byId("reset").disabled=busy;
 }
 function choose(key){
- current=key;inspection=null;scenario="clean";baseline=null;localRows=null;copyRows=null;receipt=null;observed=null;
+ current=key;inspection=null;scenario="clean";baseline=null;localRows=null;copyRows=null;receipt=null;observed=null;intakeLimited=false;
  set("copySummary","");
  set("sampleName","Sample 0"+(sampleKeys.indexOf(current)+1)+" of 0"+sampleKeys.length);
  set("detectionReason","Inspect the sample to see its proposed package format.");
@@ -281,6 +271,7 @@ const codecLabels={
  "synthetic-layout-only":"Simulated profile. There is no actual video track in this sample.",
  "mp4-container-only":"MP4 container identified. MPEG-2 video track metadata not checked in Auto.",
  "mpeg2-track-metadata":"MPEG-2 identified in video track metadata.",
+ "mpeg2-sampled-metadata":"MPEG-2 identified in sampled video track metadata. Not every clip was checked for codec.",
  "cinema-dng-headers":"DNG frame headers, Blackmagic maker metadata, and a companion WAV checked."
 };
 function showDetection(found){
@@ -293,11 +284,11 @@ function showDetection(found){
  set("detectedProfile",inspection.label);byId("detectedProfile").hidden=false;
  byId("detectedProfile").className="profile-result"+(inspection.key?"":" unrecognized");
  set("detectionReason",inspection.reason);
- if(!baseline){set("vaultStatus",inspection.key?"Waiting for offload":"Offload unavailable");byId("vaultStatus").className="receipt status";}
+ if(!baseline){set("vaultStatus",inspection.key?(intakeLimited?"Format detected · above demo offload limits":"Waiting for offload"):"Offload unavailable");byId("vaultStatus").className="receipt status";}
  controls();
 }
 async function ingest(){
- if(!inspection?.key||baseline)return;
+ if(!inspection?.key||baseline||intakeLimited)return;
  set("vaultStatus","Recording the package…");
  const rows=localRows||examples[current].files;
  baseline=await snapshot(inspection.key,rows);
@@ -331,15 +322,15 @@ async function sourcePicked(files,folder){
  await run(async()=>{
   choose("sony");
   localRows=[];
-  set("sampleName","Your camera package");set("sampleSummary","Reading selected files on this device.");
+  set("sampleName","Your camera package");set("sampleSummary","Checking folder structure and file headers on this device.");
   set("detectionReason","Checking the camera package…");readList([]);
   controls();
   try{
-   if(!globalThis.crypto?.subtle)throw Error("Checking camera files requires a secure browser with Web Crypto. Try the HTTPS demo page or use a sample.");
-   localRows=CameraLocal.prepare(files,folder);
+   const result=await CameraLocal.detect(files,folder);
+   localRows=result.rows;intakeLimited=result.limited;
    readList(localRows);
-   set("sampleSummary",localRows.length+" files selected locally.");
-   observed=await CameraLocal.inspect(localRows);await reviewObservation();
+   set("sampleSummary",localRows.length+" package files found locally. No footage copied.");
+   observed=result.found;reviewObservation();
   }catch(e){set("sampleSummary","No source package checked.");observed=CameraLocal.selectionIssue(e);await reviewObservation();}
  });
 }

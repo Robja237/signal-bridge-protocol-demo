@@ -1,13 +1,13 @@
 'use strict';
 const CameraLocal=(()=>{
- const MiB=1024*1024, maxFile=128*MiB, maxTotal=512*MiB, maxCount=2000;
+ const MiB=1024*1024, maxFile=128*MiB, maxTotal=512*MiB, maxCount=2000, maxDiscoveryCount=20000;
  const labels={sony:'Sony XDCAM EX',blackmagic:'Blackmagic CinemaDNG'};
  const issue=(code,label,reason)=>({key:null,code,label,reason});
  const unavailable=reason=>issue('unsupported','Codec not yet available',reason);
  const incomplete=reason=>issue('incomplete','Package incomplete or inconsistent',reason);
  const inputError=(code,message)=>Object.assign(new Error(message),{code});
  const selectionIssue=error=>issue(error?.code||'unreadable',{
-  limit:'Selection exceeds demo limits',paths:'Folder paths not available',empty:'No files selected',
+  limit:'Selection exceeds demo limits',scanLimit:'Too many files to scan',mixed:'Multiple camera packages found',paths:'Folder paths not available',empty:'No files selected',
   duplicate:'Duplicate file paths',invalid:'Invalid file path'
  }[error?.code]||'Selection could not be checked',error?.message||'Choose the package again.');
 
@@ -19,16 +19,37 @@ const CameraLocal=(()=>{
   if(rows.some(([p])=>!p||p.includes('\\')||p.split('/').some(x=>!x||x==='.'||x==='..')))throw inputError('invalid','A selected file has an invalid relative path.');
   return rows.filter(([p])=>!p.split('/').some(ignored));
  };
- function prepare(list,folder,key){
+ const overOffloadLimit=rows=>rows.length>maxCount||rows.some(([,f])=>f.size>maxFile)||rows.reduce((n,[,f])=>n+f.size,0)>maxTotal;
+ function prepare(list,folder,key,{detectOnly=false}={}){
   const rows=unsorted(list,folder);
   if(!rows.length)throw inputError('empty','No camera files were selected.');
-  if(rows.length>maxCount||rows.some(([,f])=>f.size>maxFile)||rows.reduce((n,[,f])=>n+f.size,0)>maxTotal)
+  if(detectOnly&&rows.length>maxDiscoveryCount)
+   throw inputError('scanLimit','Choose the BPAV folder itself if the selected volume has more than 20,000 files.');
+  if(!detectOnly&&overOffloadLimit(rows))
    throw inputError('limit','For this demo, choose a short clip: up to 128 MiB per file, 512 MiB per package and 2,000 files.');
   if(folder&&rows.some(([p])=>!p.includes('/')))throw inputError('paths','This picker did not preserve folder paths. Try a desktop browser for folder selection, or select the DNG and WAV files for a Blackmagic clip.');
   let normalized=rows;
   if(folder){
    const first=rows[0][0].split('/')[0];
-   if(rows.every(([p])=>p.startsWith(first+'/'))&&!(first.toUpperCase()==='BPAV'&&key!=='blackmagic')){
+   if(detectOnly&&key!=='blackmagic'){
+    const roots=new Set();
+    for(const [p] of rows){
+     const parts=p.split('/');
+     const at=parts.findIndex(x=>x.toUpperCase()==='BPAV');
+     if(at<0||at+1>=parts.length)continue;
+     let before=parts.slice(0,at).map(p=>p.toUpperCase());
+     if(before[0]===first.toUpperCase()&&!['PRIVATE','SONY'].includes(before[0]))before=before.slice(1);
+     if(['','PRIVATE','SONY','PRIVATE/SONY'].includes(before.join('/')))roots.add(parts.slice(0,at+1).join('/'));
+    }
+    if(roots.size>1)throw inputError('mixed','Choose one camera card or BPAV package at a time.');
+    if(roots.size===1){
+     const root=[...roots][0];
+     if(rows.some(([p])=>!p.startsWith(root+'/')&&/\.DNG$/i.test(p)))
+      throw inputError('mixed','This selection mixes camera packages. Choose the Sony BPAV folder directly.');
+     normalized=rows.filter(([p])=>p.startsWith(root+'/')).map(([p,f])=>['BPAV'+p.slice(root.length),f]);
+    }
+   }
+   if(normalized===rows&&rows.every(([p])=>p.startsWith(first+'/'))&&!(first.toUpperCase()==='BPAV'&&key!=='blackmagic')){
     normalized=rows.map(([p,f])=>[p.slice(first.length+1),f]);
    }
   }
@@ -128,11 +149,31 @@ const CameraLocal=(()=>{
   }
   return false;
  }
- async function declaredSonyMatches(rows){
-  const clips=rows.filter(([p])=>/\.mp4$/i.test(p));
-  if(!clips.length)return false;
-  for(const [,file] of clips)if(!await sonyVideoCodec(file))return false;
-  return true;
+ async function sonyCodecEvidence(rows,preview){
+  const clips=rows.filter(([p])=>/\.mp4$/i.test(p)).sort(([a],[b])=>a.localeCompare(b));
+  const n=Math.min(clips.length,preview?5:clips.length);
+  let matches=0;
+  for(let i=0;i<n;i++){
+   const at=n===1?0:Math.round(i*(clips.length-1)/(n-1));
+   if(await sonyVideoCodec(clips[at][1]))matches++;
+  }
+  return {checked:n,confirmed:matches,total:clips.length};
+ }
+ async function detect(list,folder){
+  const rows=prepare(list,folder,undefined,{detectOnly:true});
+  const limited=overOffloadLimit(rows);
+  const found=await inspect(rows);
+  if(found.key==='sony'){
+   const codec=await sonyCodecEvidence(rows,limited);
+   const coverage=codec.checked+(codec.checked===1?' clip header checked':' clip headers checked');
+   if(!codec.checked||codec.confirmed!==codec.checked){
+    return {rows,limited,found:issue('codec-unconfirmed','Sony BPAV layout detected · codec not confirmed',
+     found.reason+' MPEG-2 was not confirmed in every checked video track ('+codec.confirmed+' of '+codec.checked+'). The exact camera model is not verified.')};
+   }
+   found.codecEvidence=codec.checked===codec.total?'mpeg2-track-metadata':'mpeg2-sampled-metadata';
+   found.reason+=' The MP4 video track metadata also identifies MPEG-2 ('+coverage+' of '+codec.total+' clips). The exact camera model is not verified.';
+  }
+  return {rows,limited,found};
  }
  async function xml(file){
   const s=utf8.decode(await file.slice(0,1024).arrayBuffer());
@@ -215,6 +256,6 @@ const CameraLocal=(()=>{
   }
   return unavailable('No supported camera package was found. A single exported clip cannot identify its camera. Choose an original Sony BPAV folder or a Blackmagic CinemaDNG clip with its companion WAV.');
  }
- return {prepare,inspect,labels,unavailable,selectionIssue,declaredSonyMatches};
+ return {prepare,inspect,labels,unavailable,selectionIssue,detect};
 })();
 if(typeof module!=='undefined')module.exports=CameraLocal;
