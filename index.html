@@ -102,7 +102,7 @@ body{font-weight:500}
 .trust summary{color:var(--blue);cursor:pointer;font-weight:700}
 .btn,.choice{border-radius:6px}
 @media(max-width:710px){.hero h1{font-size:clamp(2.35rem,8.2vw,3.7rem)}.hero-body,.test-grid{grid-template-columns:1fr}.hero .pitch-player{align-self:auto}}
-.guide-header{padding:clamp(17px,3vw,34px);color:var(--ink)}.guide-header h2{margin:4px 0 9px;max-width:22ch}.guide-header p{max-width:67ch;font-size:clamp(.9rem,1.7vw,1rem);margin-top:9px}.guide-header .eyebrow{margin:0}.guide-header strong{font-size:inherit}.console{border:1px solid #aeb7c4;margin-top:0}.console .step{padding-block:22px}.console .readout code{overflow-wrap:anywhere}.guide-note{padding:14px 17px;border-top:1px solid var(--rule);color:var(--body);background:#edf1f8}.guide-note p{max-width:70ch;margin-top:5px}.own-files{border-top:1px solid var(--rule)}</style></head><body>
+.guide-header{padding:clamp(17px,3vw,34px);color:var(--ink)}.guide-header h2{margin:4px 0 9px;max-width:22ch}.guide-header p{max-width:67ch;font-size:clamp(.9rem,1.7vw,1rem);margin-top:9px}.guide-header .eyebrow{margin:0}.guide-header strong{font-size:inherit}.console{border:1px solid #aeb7c4;margin-top:0}.console .step{padding-block:22px}.console .readout code{overflow-wrap:anywhere}.guide-note{padding:14px 17px;border-top:1px solid var(--rule);color:var(--body);background:#edf1f8}.guide-note p{max-width:70ch;margin-top:5px}.own-files{border-top:1px solid var(--rule)}.quick-demo{padding:clamp(14px,3vw,30px)}.quick-controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.quick-controls label{font-weight:700}.quick-controls select{max-width:100%;min-height:44px;color:var(--ink);font:inherit}.quick-flow{list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.quick-flow li{border:1px solid var(--rule);padding:10px;background:white}.quick-flow [data-stage="done"]{border-color:var(--okay);color:var(--okay);font-weight:700}.quick-flow [data-stage="stopped"]{border-color:var(--bad);color:var(--bad);font-weight:700}.quick-flow [data-stage="active"]{border-color:var(--blue);animation:quickPulse .4s alternate infinite}.quick-flow [data-stage="skip"]{color:var(--body)}.quick-demo #quickResult{font-weight:700;margin:14px 0}.quick-demo #quickProof p{margin:6px 0}@keyframes quickPulse{to{background:#dce7f5}}@media(max-width:520px){.quick-controls{display:grid}.quick-flow{grid-template-columns:1fr}}@media(prefers-reduced-motion:reduce){.quick-flow [data-stage="active"]{animation:none}}</style></head><body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="wrap"><a href="#" class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect x="1" y="1" width="34" height="34" rx="2" fill="none" stroke="currentColor"/><path d="M8 24h6l5-12h9m-20 0h5m11 12h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Signal Bridge Protocol</a><nav aria-label="Main"><a href="#demo">Live demo</a><a href="#trust">Method</a><a href="#roadmap">Roadmap</a></nav></div></header>
 <main id="main" tabindex="-1">
@@ -127,7 +127,11 @@ body{font-weight:500}
 <div class="test-grid"><article class="test-card"><h4>Sony / Profile recognized</h4><p>The Mac found a 5.6 GB card without a folder picker, saw the expected companion files in 40 clip folders, and confirmed MPEG-2 in all five clips it sampled.</p></article>
 <article class="test-card withheld"><h4>Blackmagic / Match withheld</h4><p>The archive had 73 consecutive CinemaDNG frames and a recognized WAV header. The reader did not find the expected maker tag, so it withheld a match.</p></article></div>
 <p class="test-note">These tests stopped at detection. Neither package was copied, fingerprinted, or certified.</p></div></div></section>
-<section class="section" id="demo"><div class="wrap"><div class="console" aria-labelledby="guided-demo-title"><div class="demo-start guide-header"><p class="eyebrow">Signal Bridge Protocol · Interactive demo</p><h2 id="guided-demo-title">Can you tell which copy changed?</h2><p>Use a simulated Sony XDCAM EX or Blackmagic CinemaDNG sample. No camera, upload, or download needed.</p></div><div class="steps">
+<section class="section" id="demo"><div class="wrap"><div class="console" aria-labelledby="guided-demo-title"><div class="demo-start guide-header"><p class="eyebrow">Signal Bridge Protocol · Interactive demo</p><h2 id="guided-demo-title">Offload a sample.</h2><p>Two cameras. That’s what our budget could stretch to. For now. Funding would let us test more formats.</p><p>Try two sample paths based on our camera tests. The offload and storage steps are simulated.</p></div>
+<div class="quick-demo"><div class="quick-controls"><label for="quickCamera">Sample camera</label><select id="quickCamera"><option value="sony">Sony XDCAM EX · original card</option><option value="blackmagic">Blackmagic CinemaDNG · archived clip</option></select><button id="quickOffload" class="btn" type="button">Offload sample</button></div>
+<ol class="quick-flow" aria-label="Offload progress"><li id="quickStage1">1. Offload &amp; check</li><li id="quickStage2">2. Record fingerprint</li><li id="quickStage3">3. Store for editing</li></ol>
+<p id="quickResult" role="status" aria-live="polite" aria-atomic="true">Choose a sample to see what happens at offload.</p><div id="quickProof" hidden><p><strong>Sample package SHA-256</strong></p><code id="quickDigest" class="hash"></code><p>The demo checks the copy against the record. It doesn’t certify what the camera captured.</p></div></div>
+<details class="own-files" id="advancedDemo"><summary>Advanced: inspect files, compare copies, and see receipts</summary><div class="steps">
 <div class="step"><span class="counter">01</span><h3>Inspect the package</h3><p>Start here. Check the sample to see which camera format it matches.</p><strong class="sample-title" id="sampleName">Sample 01 of 03</strong><div class="small-actions"><button type="button" class="btn" id="inspect">Check the sample</button><button type="button" class="sample-nav" id="nextSample">Choose another sample</button></div><p id="sampleSummary"></p><details class="details"><summary>View package files</summary><ul class="files mono" id="fileList" tabindex="0" aria-label="Selected package files"></ul></details></div>
 <div class="step"><span class="counter">02</span><h3>Record a fingerprint</h3><div role="status" aria-live="polite"><strong class="profile-result" id="detectedProfile" hidden></strong><p id="detectionReason">After the package check, save its digital fingerprint as the record you’ll compare against.</p></div>
 <dl id="profileEvidence" class="profile-evidence" hidden><dt>Video format evidence</dt><dd id="codecEvidence"></dd><dt>Original card and capture time</dt><dd>Not verified by this demo.</dd></dl><button class="btn" id="ingest" disabled>Record a fingerprint</button><p class="receipt status" id="vaultStatus" aria-live="polite">Waiting for fingerprint</p></div>
@@ -142,7 +146,7 @@ body{font-weight:500}
 <p class="intake-hint" id="expectedHelp">Auto-detect checks the selected package. You can also pick an expected format to check against. The browser can’t distinguish an original card from an identical folder on a drive.</p>
 <p class="intake-hint" id="intakeHint"><strong>Testing your own files? Nothing is uploaded.</strong> Select a Sony card or its BPAV folder, or one Blackmagic CinemaDNG clip folder with its DNG frames and WAV. Recording a fingerprint is limited to 128 MiB per file, 512 MiB per package and 2,000 files.</p>
 </details><div class="workbench"><div class="readout"><span class="eyebrow">Ingest record</span><h3>Baseline fingerprint</h3><p id="baselineText">Created at the first recorded offload.</p><code class="hash" id="baselineHash">Not recorded</code><details class="details" id="receiptDetails" hidden><summary>Receipt: times and fingerprints</summary><dl><dt>Receipt ID</dt><dd><code id="receiptId"></code></dd><dt>App recorded (UTC)</dt><dd id="receiptAppTime"></dd><dt>Camera-reported capture time</dt><dd id="receiptCaptureTime"></dd><dt>Camera profile</dt><dd id="receiptProfile"></dd><dt>Receipt fingerprint (SHA-256)</dt><dd><code class="hash" id="receiptDigest"></code></dd></dl><p id="receiptText"></p></details><button type="button" class="btn secondary" id="saveReceipt" hidden>Download offload receipt</button></div><div class="readout" role="status" aria-live="polite"><span class="eyebrow">Verification result</span><h3 class="resultTitle" id="resultTitle">Not checked yet</h3><p id="resultText">Use the controls above to compare a working copy.</p><code class="hash" id="candidateHash">No working copy hash</code><ul class="diff" id="diffList" hidden></ul></div></div>
-<div class="guide-note"><strong>What this demo shows</strong><p>These are the two camera types we’ve had access to for testing. Saving a record at handoff and comparing later copies is the foundation for a standard video provenance protocol. A match does not tell you who filmed it or what happened in the scene.</p></div><div class="console-end"><p>The browser demo reads files in place. It doesn’t copy footage, verify capture origin, or issue a signed certificate. Your comparison record clears when you leave or reset.</p><button class="link-btn" id="reset">Reset demo</button></div></div>
+</details><div class="guide-note"><strong>What this demo shows</strong><p>These are the two camera types we’ve had access to for testing. Saving a record at handoff and comparing later copies is the foundation for a standard video provenance protocol. A match does not tell you who filmed it or what happened in the scene.</p></div><div class="console-end"><p>The browser demo reads files in place. It doesn’t copy footage, verify capture origin, or issue a signed certificate. Your comparison record clears when you leave or reset.</p><button class="link-btn" id="reset">Reset demo</button></div></div>
 <noscript><p>JavaScript is required to run the interactive comparison.</p></noscript>
 </div></section>
 <section class="section" id="trust"><div class="wrap"><div class="intro"><p class="eyebrow">Checking a copy</p><h2>When somebody challenges the footage</h2></div><div class="method-layout"><div class="trust"><div><h3>Check the handoff.</h3><p>A newsroom can pull up the original-quality copy, check that the receipt came from a trusted issuer, and compare the copy’s fingerprint to the one recorded at offload. A match tells you the files haven’t changed since that handoff.</p></div><div><h3>Know what a match can tell you.</h3><p>It doesn’t prove what happened in front of the lens or rule out manipulation before the handoff. A lawyer checking a video exhibit, an investigator reviewing body-camera footage, or a security team checking a surveillance copy could use that same record.</p></div><div><details><summary>Where a blockchain fits</summary><p>A shared ledger could later record when a fingerprint was published without exposing the footage. It couldn’t establish whether the scene was real. This demo does not use a blockchain.</p></details></div></div><figure class="evidence" aria-labelledby="evidence-label">
@@ -277,6 +281,7 @@ function controls(){
  byId("inspect").disabled=busy||!!inspection||!!localRows;byId("inspect").hidden=!!localRows;byId("nextSample").disabled=busy;
  byId("sampleScenarios").hidden=!!localRows;byId("sampleVerifyHelp").hidden=!!localRows;
  byId("localCopyActions").hidden=!localRows;byId("localVerifyHelp").hidden=!localRows;byId("copySummary").hidden=!localRows;
+ byId("quickCamera").disabled=busy;byId("quickOffload").disabled=busy;
  byId("saveReceipt").hidden=!receipt;byId("saveReceipt").disabled=busy;
  byId("expectedFormat").disabled=busy||!!baseline;
  for(const id of ["openSourceFolder","openSourceFiles"])byId(id).disabled=busy;
@@ -285,7 +290,7 @@ function controls(){
  byId("ingest").disabled=busy||!inspection?.key||!!baseline||intakeLimited;byId("verify").disabled=busy||!baseline||(!!localRows&&!copyRows);byId("reset").disabled=busy;
 }
 function choose(key){
- selectionVersion++;current=key;inspection=null;scenario="clean";baseline=null;localRows=null;copyRows=null;receipt=null;observed=null;intakeLimited=false;
+ resetQuick();selectionVersion++;current=key;inspection=null;scenario="clean";baseline=null;localRows=null;copyRows=null;receipt=null;observed=null;intakeLimited=false;
  set("copySummary","");
  set("sampleName","Sample 0"+(sampleKeys.indexOf(current)+1)+" of 0"+sampleKeys.length);
  set("detectionReason","After the package check, save its digital fingerprint as the record you’ll compare against.");
@@ -373,6 +378,45 @@ async function verify(){
  byId("resultTitle").className="resultTitle status "+(resultKey==="unbound"?"warn":match?"ok":"fail");set("candidateHash",candidate.digest);
  byId("diffList").replaceChildren(...changes.map(([kind,path])=>{const li=document.createElement("li");li.textContent=kind+": "+path;return li;}));byId("diffList").hidden=!changes.length;
 }
+const quickStages=["Offload & check","Record fingerprint","Store for editing"];
+function quickStage(i,state,label){
+ const node=byId("quickStage"+(i+1));
+ node.dataset.stage=state;node.textContent=(i+1)+". "+(label||quickStages[i]);
+}
+function resetQuick(){
+ for(let i=0;i<3;i++)quickStage(i,"idle");
+ byId("quickProof").hidden=true;
+ set("quickResult","Choose a sample to see what happens at offload.");
+}
+const quickPause=()=>typeof matchMedia==="function"&&matchMedia("(prefers-reduced-motion: reduce)").matches?Promise.resolve():new Promise(resolve=>setTimeout(resolve,300));
+async function offloadQuick(){
+ const key=byId("quickCamera").value;
+ if(key!=="sony"&&key!=="blackmagic")return;
+ choose(key);byId("expectedFormat").value="auto";const version=selectionVersion;
+ set("quickResult","Checking the sample camera package…");
+ quickStage(0,"active");await quickPause();if(version!==selectionVersion)return;
+ if(key==="blackmagic"){
+  quickStage(0,"stopped","Hold: camera metadata not confirmed");
+  quickStage(1,"skip","No fingerprint recorded");
+  quickStage(2,"skip","Not cleared for editing");
+  set("quickResult","Held for review. This archived Blackmagic sample models a test where the app found the frame sequence and audio but couldn’t confirm the camera maker tag. No receipt was created.");
+  showDetection({key:null,label:"Camera metadata not confirmed",reason:"This simulation represents the archived test, not all Blackmagic footage."});
+  return;
+ }
+ observed=detectProfile(examples[key].files);showDetection(compareExpected(observed));
+ if(!inspection?.key){quickStage(0,"stopped","Package not recognized");set("quickResult","The sample was not recognized. No receipt was created.");return;}
+ quickStage(0,"done","Sample offload checked");quickStage(1,"active");
+ try{await ingest();await quickPause();if(version!==selectionVersion)return;
+  if(!receipt)throw Error("Sample receipt unavailable");
+  quickStage(1,"done","Fingerprint recorded");quickStage(2,"active","Check copy before storage");await quickPause();if(version!==selectionVersion)return;
+  await verify();if(version!==selectionVersion)return;
+  if(byId("candidateHash").textContent!==baseline.digest)throw Error("Sample copy does not match");
+  quickStage(2,"done","Ready to edit (simulated)");set("quickDigest",baseline.digest);byId("quickProof").hidden=false;
+  set("quickResult","Ready to edit (simulation). The sample copy matches the recorded package. Your browser did not copy or store any footage.");
+ }catch(e){quickStage(2,"stopped","Try again");set("quickResult","The sample check did not finish. Choose Offload sample to try again.");throw e;}
+}
+byId("quickCamera").addEventListener("change",()=>{if(!busy)choose(byId("quickCamera").value);});
+byId("quickOffload").addEventListener("click",()=>run(offloadQuick));
 byId("inspect").addEventListener("click",inspect);
 byId("nextSample").addEventListener("click",()=>{if(!busy)choose(localRows?"sony":sampleKeys[(sampleKeys.indexOf(current)+1)%sampleKeys.length]);});
 variants.forEach(b=>b.addEventListener("click",()=>{scenario=b.dataset.case;clearResult();controls();}));
